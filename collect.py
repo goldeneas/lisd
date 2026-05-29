@@ -38,7 +38,6 @@ if not os.path.exists(DATA_DIR):
 dataset_size = 100
 cap = cv2.VideoCapture(0)
 
-
 def collect(class_name, size):
     counter = 0
     while counter < size:
