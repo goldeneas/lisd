@@ -188,13 +188,15 @@ while True:
     detector.detect_async(mp_image, frame_timestamp_ms)
 
     if vision_result and vision_result.hand_landmarks:
-        frame = draw_landmarks_on_image(frame, vision_result)
         for i in range(len(vision_result.handedness)):
             handedness = vision_result.handedness[i][0].category_name
             landmarks = vision_result.hand_landmarks[i]
 
             if handedness == "Right":
                 predict_right(frame, landmarks)
+
+    if vision_result:
+        frame = draw_landmarks_on_image(frame, vision_result)
 
     if curr_sentence == "":
         write_text(frame, "Non hai ancora scritto nulla!", 50, 100)
