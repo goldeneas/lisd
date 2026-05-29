@@ -16,10 +16,11 @@ VisionRunningMode = mp.tasks.vision.RunningMode
 
 last_pred = None
 pred_counter = 0
+confirm_counter = 30
 curr_sentence = ""
 
 flip_frame = True
-vision_result: HandLandmarkerResult | None = None
+vision_result: HandLandmarkerResult = None
 
 
 # OpenCV
@@ -45,8 +46,6 @@ options = HandLandmarkerOptions(
     base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
     result_callback=result_callback,
     num_hands=1,
-    min_hand_detection_confidence=0.3,
-    min_hand_presence_confidence=0.3,
     running_mode=VisionRunningMode.LIVE_STREAM,
 )
 detector = vision.HandLandmarker.create_from_options(options)
@@ -144,6 +143,34 @@ def pred_to_char(pred):
     alphabet = list(string.ascii_lowercase)
     return alphabet[pred]
 
+def predict_right(frame, landmarks):
+    global last_pred
+    global pred_counter
+    global curr_sentence
+
+    window_width = frame.shape[1]
+    window_height = frame.shape[0]
+    vector = get_relative_landmarks(landmarks, window_width, window_height)
+
+    vector = normalize_array(np.array(vector))
+    vector = np.array(vector).reshape(1, -1)
+
+    curr_pred = model.predict(vector)[0]
+
+    if last_pred == curr_pred:
+        pred_counter += 1
+    else:
+        pred_counter = 0
+
+    if pred_counter >= confirm_counter:
+        pred_counter = 0
+        curr_sentence += pred_to_char(curr_pred)
+
+    last_pred = curr_pred
+
+    write_text(frame, "DEBUG: Last pred -> " + pred_to_char(curr_pred).upper(), 50, 200)
+    write_text(frame, "DEBUG: Pred counter -> " + str(pred_counter) + " / " + str(confirm_counter), 50, 250)
+
 while True:
     ret, frame = cap.read()
     if flip_frame:
@@ -154,40 +181,20 @@ while True:
 
     write_text(frame, "Premi Q per uscire", 50, 50)
 
-    # runna in un thread separato
-    frame_timestamp_ms = int(time.time() * 1000)
-
     rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
 
+    frame_timestamp_ms = int(time.time() * 1000)
     detector.detect_async(mp_image, frame_timestamp_ms)
 
     if vision_result and vision_result.hand_landmarks:
         frame = draw_landmarks_on_image(frame, vision_result)
+        for i in range(len(vision_result.handedness)):
+            handedness = vision_result.handedness[i][0].category_name
+            landmarks = vision_result.hand_landmarks[i]
 
-        window_width = frame.shape[1]
-        window_height = frame.shape[0]
-        landmarks = vision_result.hand_landmarks[0]
-        vector = get_relative_landmarks(landmarks, window_width, window_height)
-
-        vector = normalize_array(np.array(vector))
-        vector = np.array(vector).reshape(1, -1)
-
-        curr_pred = model.predict(vector)[0]
-
-        if last_pred == curr_pred:
-            pred_counter += 1
-        else:
-            pred_counter = 0
-
-        if pred_counter >= 150:
-            pred_counter = 0
-            curr_sentence += pred_to_char(curr_pred)
-
-        last_pred = curr_pred
-
-        write_text(frame, "DEBUG: Last pred -> " + pred_to_char(curr_pred).upper(), 50, 200)
-        write_text(frame, "DEBUG: Pred counter -> " + str(pred_counter) + " / 150", 50, 250)
+            if handedness == "Right":
+                predict_right(frame, landmarks)
 
     if curr_sentence == "":
         write_text(frame, "Non hai ancora scritto nulla!", 50, 100)
