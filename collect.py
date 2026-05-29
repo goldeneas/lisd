@@ -186,7 +186,7 @@ while True:
 
         last_pred = curr_pred
 
-        write_text(frame, "DEBUG: Last pred -> " + pred_to_char(curr_pred), 50, 200)
+        write_text(frame, "DEBUG: Last pred -> " + pred_to_char(curr_pred).upper(), 50, 200)
         write_text(frame, "DEBUG: Pred counter -> " + str(pred_counter) + " / 150", 50, 250)
 
     if curr_sentence == "":
