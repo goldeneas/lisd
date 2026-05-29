@@ -2,6 +2,7 @@ import cv2
 import sys
 import numpy as np
 import mediapipe as mp
+import string
 import time
 import pickle
 from mediapipe.tasks.python import vision
@@ -100,9 +101,10 @@ def draw_landmarks_on_image(bgr_image, detection_result):
 
     return annotated_image
 
-
 # normalizza il vettore con valori da 0 ad 1
-def norm_min_max(vec: np.ndarray) -> list:
+def normalize_array(vec: np.ndarray) -> list:
+    vec = np.asarray(vec, dtype=float).flatten()
+
     v_min = vec.min()
     v_max = vec.max()
 
@@ -110,30 +112,14 @@ def norm_min_max(vec: np.ndarray) -> list:
     return norm.tolist()
 
 
-def get_mediapipe_keypoints(landmark, window_w: int, window_h: int) -> list:
-    """
-    get_mediapipe_keypoints()
-
-    This method is used to extract keypoints.
-    Mediapipe keypoits are normalized, window_w and window_h are used to remove normalization.
-
-    input:
-        - landmark      : Mediapipe landmarks
-        - window_w (int): GUI width
-        - window_h (int): GUI height
-    output:
-        - vector (list): vector of keypoints -> ex: [X1, Y1, ... , Xn, Yn]
-    """
-    # Init output vector
+# il modello che usiamo richiede coordinate NON normalizzate
+def get_relative_landmarks(landmark, window_w: int, window_h: int) -> list:
     vector = []
 
-    # For each landmark
-    for markers in landmark:
-        # For each marker
-        for mark in range(len(markers.landmark)):
-            # Get X and Y keypoint not normalized
-            vector.append(markers.landmark[mark].x * window_w)
-            vector.append(markers.landmark[mark].y * window_h)
+    for marker in landmark:
+        # Get X and Y keypoint not normalized
+        vector.append(marker.x * window_w)
+        vector.append(marker.y * window_h)
 
     return vector
 
@@ -167,14 +153,18 @@ while True:
 
     if vision_result and vision_result.hand_landmarks:
         frame = draw_landmarks_on_image(frame, vision_result)
-        vector = get_mediapipe_keypoints(
-            vision_result.hand_landmarks[0], frame.shape[1], frame.shape[0]
-        )
 
-        vector = norm_min_max(np.array(vector).reshape(-1, 1))
-        pred = model.predict([vector])[0]
+        window_width = frame.shape[1]
+        window_height = frame.shape[0]
+        landmarks = vision_result.hand_landmarks[0]
+        vector = get_relative_landmarks(landmarks, window_width, window_height)
 
-        print(pred)
+        vector = normalize_array(np.array(vector))
+        vector = np.array(vector).reshape(1, -1)
+
+        pred = model.predict(vector)[0]
+
+        print(str(list(string.ascii_lowercase)[pred]))
 
     cv2.imshow("webcam", frame)
     key = cv2.waitKey(25)
