@@ -195,6 +195,8 @@ while True:
             if handedness == "Right":
                 predict_right(frame, landmarks)
 
+    # diesgnamo DOPO aver usato il modello!
+    # altrimenti i landmarks potrebbero interferire
     if vision_result:
         frame = draw_landmarks_on_image(frame, vision_result)
 
