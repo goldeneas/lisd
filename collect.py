@@ -26,6 +26,8 @@ options = HandLandmarkerOptions(
     base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
     result_callback=result_callback,
     num_hands=2,
+    min_hand_detection_confidence=0.3,
+    min_hand_presence_confidence=0.3,
     running_mode=VisionRunningMode.LIVE_STREAM,
 )
 detector = vision.HandLandmarker.create_from_options(options)
@@ -42,7 +44,6 @@ def collect(class_name, size):
     counter = 0
     while counter < size:
         ret, frame = cap.read()
-        frame = cv2.flip(frame, 1)
 
         if not ret:
             sys.exit("could not take webcam capture")
@@ -60,7 +61,7 @@ def collect(class_name, size):
         )
 
         cv2.waitKey(25)
-        dest_dir = os.path.join(DATA_DIR, str(class_name), str(counter), ".jpg")
+        dest_dir = os.path.join(DATA_DIR, str(class_name), f"{counter}.jpg")
         cv2.imwrite(dest_dir, frame)
         counter += 1
 
@@ -103,10 +104,13 @@ def draw_landmarks_on_image(bgr_image, detection_result):
         text_x = int(min(x_coordinates) * width)
         text_y = int(min(y_coordinates) * height) - MARGIN
 
+        original_handedness = handedness[0].category_name
+        corrected_handedness = "Right" if original_handedness == "Left" else "Left"
+
         # Draw handedness (left or right hand) on the image.
         cv2.putText(
             annotated_image,
-            f"{handedness[0].category_name}",
+            f"{corrected_handedness}",
             (text_x, text_y),
             cv2.FONT_HERSHEY_DUPLEX,
             FONT_SIZE,
@@ -125,6 +129,8 @@ while True:
 
     while True:
         ret, frame = cap.read()
+        frame = cv2.flip(frame, 1)
+
         if not ret:
             sys.exit("could not take webcam capture")
 
@@ -141,7 +147,10 @@ while True:
 
         # runna in un thread separato
         frame_timestamp_ms = int(time.time() * 1000)
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.array(frame))
+
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
+
         detector.detect_async(mp_image, frame_timestamp_ms)
 
         if vision_result is not None:
