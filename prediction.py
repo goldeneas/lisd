@@ -69,7 +69,7 @@ class HandPredictor:
             sys.exit("could not take webcam capture")
 
         write_text(frame, "Premi Q per uscire", 50, 50)
-        write_text(frame, "Premi C per eliminare l'ultima lettera", 50, 70)
+        write_text(frame, "Premi C per eliminare l'ultima lettera", 50, 90)
 
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
@@ -91,9 +91,9 @@ class HandPredictor:
             frame = draw_landmarks_on_image(frame, self.vision_result)
 
         if self.curr_sentence == "":
-            write_text(frame, "Non hai ancora scritto nulla!", 50, 100)
+            write_text(frame, "Non hai ancora scritto nulla!", 50, 200)
         else:
-            write_text(frame, "Hai scritto: '" + str(self.curr_sentence) + "'", 50, 100)
+            write_text(frame, "Hai scritto: '" + str(self.curr_sentence) + "'", 50, 200)
 
         cv2.imshow("webcam", frame)
         key = cv2.waitKey(25)
@@ -135,10 +135,10 @@ class HandPredictor:
             (self.pred_counter / self.confirm_counter) * 400
         )  # 400 pixel max
 
-        cv2.rectangle(frame, (50, 220), (450, 240), (100, 100, 100), -1)
-        cv2.rectangle(frame, (50, 220), (50 + progress_width, 240), (0, 255, 0), -1)
+        cv2.rectangle(frame, (50, 320), (450, 340), (100, 100, 100), -1)
+        cv2.rectangle(frame, (50, 320), (50 + progress_width, 340), (0, 255, 0), -1)
 
-        write_text(frame, "Predizione: " + pred_to_char(curr_pred).upper(), 50, 200)
+        write_text(frame, "Predizione: " + pred_to_char(curr_pred).upper(), 50, 300)
 
 
 # normalizza il vettore con valori da 0 ad 1
