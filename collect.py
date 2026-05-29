@@ -168,7 +168,7 @@ while True:
     if vision_result and vision_result.hand_landmarks:
         frame = draw_landmarks_on_image(frame, vision_result)
         vector = get_mediapipe_keypoints(
-            vision_result.hand_landmarks, frame.shape[1], frame.shape[0]
+            vision_result.hand_landmarks[0], frame.shape[1], frame.shape[0]
         )
 
         vector = norm_min_max(np.array(vector).reshape(-1, 1))
