@@ -3,6 +3,7 @@ import sys
 import numpy as np
 import mediapipe as mp
 import time
+import pickle
 from mediapipe.tasks.python import vision
 from mediapipe.tasks.python.vision.hand_landmarker import HandLandmarkerResult
 
@@ -18,11 +19,13 @@ vision_result: HandLandmarkerResult | None = None
 
 # OpenCV
 cap = cv2.VideoCapture(0)
+model = pickle.load(open("knn_model.pkl", "rb"))
 
 
 def result_callback(result: HandLandmarkerResult, image: mp.Image, timestamp_ms: int):
     global vision_result
 
+    # invertiamo destra e sinistra, se il frame e' stato invertito
     if flip_frame:
         for idx in range(len(result.handedness)):
             original_handedness = result.handedness[idx][0].category_name
@@ -36,7 +39,7 @@ def result_callback(result: HandLandmarkerResult, image: mp.Image, timestamp_ms:
 options = HandLandmarkerOptions(
     base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
     result_callback=result_callback,
-    num_hands=2,
+    num_hands=1,
     min_hand_detection_confidence=0.3,
     min_hand_presence_confidence=0.3,
     running_mode=VisionRunningMode.LIVE_STREAM,
@@ -46,17 +49,18 @@ detector = vision.HandLandmarker.create_from_options(options)
 
 # Visualizzazione
 # https://colab.research.google.com/github/googlesamples/mediapipe/blob/main/examples/hand_landmarker/python/hand_landmarker.ipynb#scrollTo=s3E6NFV-00Qt&uniqifier=1
-mp_hands = mp.tasks.vision.HandLandmarksConnections
-mp_drawing = mp.tasks.vision.drawing_utils
-mp_drawing_styles = mp.tasks.vision.drawing_styles
-
-MARGIN = 10  # pixels
-FONT_SIZE = 1
-FONT_THICKNESS = 1
-HANDEDNESS_TEXT_COLOR = (88, 205, 54)  # vibrant green
 
 
 def draw_landmarks_on_image(bgr_image, detection_result):
+    mp_hands = mp.tasks.vision.HandLandmarksConnections
+    mp_drawing = mp.tasks.vision.drawing_utils
+    mp_drawing_styles = mp.tasks.vision.drawing_styles
+
+    MARGIN = 10  # pixels
+    FONT_SIZE = 1
+    FONT_THICKNESS = 1
+    HANDEDNESS_TEXT_COLOR = (88, 205, 54)  # vibrant green
+
     hand_landmarks_list = detection_result.hand_landmarks
     handedness_list = detection_result.handedness
     annotated_image = np.copy(bgr_image)
@@ -97,6 +101,43 @@ def draw_landmarks_on_image(bgr_image, detection_result):
     return annotated_image
 
 
+# normalizza il vettore con valori da 0 ad 1
+def norm_min_max(vec: np.ndarray) -> list:
+    v_min = vec.min()
+    v_max = vec.max()
+
+    norm = (vec - v_min) / (v_max - v_min)
+    return norm.tolist()
+
+
+def get_mediapipe_keypoints(landmark, window_w: int, window_h: int) -> list:
+    """
+    get_mediapipe_keypoints()
+
+    This method is used to extract keypoints.
+    Mediapipe keypoits are normalized, window_w and window_h are used to remove normalization.
+
+    input:
+        - landmark      : Mediapipe landmarks
+        - window_w (int): GUI width
+        - window_h (int): GUI height
+    output:
+        - vector (list): vector of keypoints -> ex: [X1, Y1, ... , Xn, Yn]
+    """
+    # Init output vector
+    vector = []
+
+    # For each landmark
+    for markers in landmark:
+        # For each marker
+        for mark in range(len(markers.landmark)):
+            # Get X and Y keypoint not normalized
+            vector.append(markers.landmark[mark].x * window_w)
+            vector.append(markers.landmark[mark].y * window_h)
+
+    return vector
+
+
 while True:
     ret, frame = cap.read()
     if flip_frame:
@@ -124,8 +165,16 @@ while True:
 
     detector.detect_async(mp_image, frame_timestamp_ms)
 
-    if vision_result is not None:
+    if vision_result and vision_result.hand_landmarks:
         frame = draw_landmarks_on_image(frame, vision_result)
+        vector = get_mediapipe_keypoints(
+            vision_result.hand_landmarks, frame.shape[1], frame.shape[0]
+        )
+
+        vector = norm_min_max(np.array(vector).reshape(-1, 1))
+        pred = model.predict([vector])[0]
+
+        print(pred)
 
     cv2.imshow("webcam", frame)
     key = cv2.waitKey(25)
