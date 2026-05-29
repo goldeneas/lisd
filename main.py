@@ -168,8 +168,11 @@ def predict_right(frame, landmarks):
 
     last_pred = curr_pred
 
-    write_text(frame, "DEBUG: Last pred -> " + pred_to_char(curr_pred).upper(), 50, 200)
-    write_text(frame, "DEBUG: Pred counter -> " + str(pred_counter) + " / " + str(confirm_counter), 50, 250)
+    progress_width = int((pred_counter / confirm_counter) * 400) # 400 pixel max
+    cv2.rectangle(frame, (50, 220), (450, 240), (100, 100, 100), -1)
+    cv2.rectangle(frame, (50, 220), (50 + progress_width, 240), (0, 255, 0), -1)
+
+    write_text(frame, "Predizione: " + pred_to_char(curr_pred).upper(), 50, 200)
 
 while True:
     ret, frame = cap.read()
@@ -209,4 +212,8 @@ while True:
     key = cv2.waitKey(25)
 
     if key == ord("q"):
-        sys.exit()
+        break
+
+detector.close()
+cap.release()
+cv2.destroyAllWindows()
