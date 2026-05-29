@@ -14,6 +14,10 @@ HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
 VisionRunningMode = mp.tasks.vision.RunningMode
 
+last_pred = None
+pred_counter = 0
+curr_sentence = ""
+
 flip_frame = True
 vision_result: HandLandmarkerResult | None = None
 
@@ -124,6 +128,22 @@ def get_relative_landmarks(landmark, window_w: int, window_h: int) -> list:
     return vector
 
 
+def write_text(image, text, pos_x, pos_y):
+    cv2.putText(
+        image,
+        text,
+        (pos_x, pos_y),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1.3,
+        (0, 255, 0),
+        3,
+        cv2.LINE_AA,
+    )
+
+def pred_to_char(pred):
+    alphabet = list(string.ascii_lowercase)
+    return alphabet[pred]
+
 while True:
     ret, frame = cap.read()
     if flip_frame:
@@ -132,16 +152,7 @@ while True:
     if not ret:
         sys.exit("could not take webcam capture")
 
-    cv2.putText(
-        frame,
-        "Pronto! Premi W per iniziare, Q per uscire",
-        (100, 50),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        1.3,
-        (0, 255, 0),
-        3,
-        cv2.LINE_AA,
-    )
+    write_text(frame, "Premi Q per uscire", 50, 50)
 
     # runna in un thread separato
     frame_timestamp_ms = int(time.time() * 1000)
@@ -162,9 +173,26 @@ while True:
         vector = normalize_array(np.array(vector))
         vector = np.array(vector).reshape(1, -1)
 
-        pred = model.predict(vector)[0]
+        curr_pred = model.predict(vector)[0]
 
-        print(str(list(string.ascii_lowercase)[pred]))
+        if last_pred == curr_pred:
+            pred_counter += 1
+        else:
+            pred_counter = 0
+
+        if pred_counter >= 150:
+            pred_counter = 0
+            curr_sentence += pred_to_char(curr_pred)
+
+        last_pred = curr_pred
+
+        write_text(frame, "DEBUG: Last pred -> " + pred_to_char(curr_pred), 50, 200)
+        write_text(frame, "DEBUG: Pred counter -> " + str(pred_counter) + " / 150", 50, 250)
+
+    if curr_sentence == "":
+        write_text(frame, "Non hai ancora scritto nulla!", 50, 100)
+    else:
+        write_text(frame, "Hai scritto: '" + str(curr_sentence) + "'", 50, 100)
 
     cv2.imshow("webcam", frame)
     key = cv2.waitKey(25)
