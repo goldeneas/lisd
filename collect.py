@@ -12,6 +12,7 @@ HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
 VisionRunningMode = mp.tasks.vision.RunningMode
 
+flip_frame = True
 vision_result: HandLandmarkerResult | None = None
 
 
@@ -21,6 +22,14 @@ cap = cv2.VideoCapture(0)
 
 def result_callback(result: HandLandmarkerResult, image: mp.Image, timestamp_ms: int):
     global vision_result
+
+    if flip_frame:
+        for idx in range(len(result.handedness)):
+            original_handedness = result.handedness[idx][0].category_name
+            result.handedness[idx][0].category_name = (
+                "Right" if original_handedness == "Left" else "Left"
+            )
+
     vision_result = result
 
 
@@ -73,13 +82,10 @@ def draw_landmarks_on_image(bgr_image, detection_result):
         text_x = int(min(x_coordinates) * width)
         text_y = int(min(y_coordinates) * height) - MARGIN
 
-        original_handedness = handedness[0].category_name
-        corrected_handedness = "Right" if original_handedness == "Left" else "Left"
-
         # Draw handedness (left or right hand) on the image.
         cv2.putText(
             annotated_image,
-            f"{corrected_handedness}",
+            f"{handedness[0].category_name}",
             (text_x, text_y),
             cv2.FONT_HERSHEY_DUPLEX,
             FONT_SIZE,
@@ -93,7 +99,8 @@ def draw_landmarks_on_image(bgr_image, detection_result):
 
 while True:
     ret, frame = cap.read()
-    frame = cv2.flip(frame, 1)
+    if flip_frame:
+        frame = cv2.flip(frame, 1)
 
     if not ret:
         sys.exit("could not take webcam capture")
