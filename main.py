@@ -20,12 +20,12 @@ confirm_counter = 30
 curr_sentence = ""
 
 flip_frame = True
-vision_result: HandLandmarkerResult = None
+vision_result: HandLandmarkerResult | None = None
 
 
 # OpenCV
 cap = cv2.VideoCapture(0)
-model = pickle.load(open("knn_model.pkl", "rb"))
+alphabet_model = pickle.load(open("alphabet_knn.pkl", "rb"))
 
 
 def result_callback(result: HandLandmarkerResult, image: mp.Image, timestamp_ms: int):
@@ -116,7 +116,7 @@ def normalize_array(vec: np.ndarray) -> list:
 
 
 # il modello che usiamo richiede coordinate NON normalizzate
-def get_relative_landmarks(landmark, window_w: int, window_h: int) -> list:
+def get_absolute_landmarks(landmark, window_w: int, window_h: int) -> list:
     vector = []
 
     for marker in landmark:
@@ -150,12 +150,12 @@ def predict_right(frame, landmarks):
 
     window_width = frame.shape[1]
     window_height = frame.shape[0]
-    vector = get_relative_landmarks(landmarks, window_width, window_height)
+    vector = get_absolute_landmarks(landmarks, window_width, window_height)
 
     vector = normalize_array(np.array(vector))
     vector = np.array(vector).reshape(1, -1)
 
-    curr_pred = model.predict(vector)[0]
+    curr_pred = alphabet_model.predict(vector)[0]
 
     if last_pred == curr_pred:
         pred_counter += 1
