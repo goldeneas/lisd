@@ -1,6 +1,4 @@
-import os
 import cv2
-import datetime
 import sys
 import numpy as np
 import mediapipe as mp
@@ -17,6 +15,10 @@ VisionRunningMode = mp.tasks.vision.RunningMode
 vision_result: HandLandmarkerResult | None = None
 
 
+# OpenCV
+cap = cv2.VideoCapture(0)
+
+
 def result_callback(result: HandLandmarkerResult, image: mp.Image, timestamp_ms: int):
     global vision_result
     vision_result = result
@@ -31,39 +33,6 @@ options = HandLandmarkerOptions(
     running_mode=VisionRunningMode.LIVE_STREAM,
 )
 detector = vision.HandLandmarker.create_from_options(options)
-
-# Image Collection Task
-DATA_DIR = "./data"
-if not os.path.exists(DATA_DIR):
-    os.makedirs(DATA_DIR)
-
-dataset_size = 100
-cap = cv2.VideoCapture(0)
-
-def collect(class_name, size):
-    counter = 0
-    while counter < size:
-        ret, frame = cap.read()
-
-        if not ret:
-            sys.exit("could not take webcam capture")
-
-        cv2.imshow("webcam", frame)
-        cv2.putText(
-            frame,
-            "Scrivo immagine " + str(counter) + " per dataset " + str(class_name),
-            (100, 50),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            1.3,
-            (0, 255, 0),
-            3,
-            cv2.LINE_AA,
-        )
-
-        cv2.waitKey(25)
-        dest_dir = os.path.join(DATA_DIR, str(class_name), f"{counter}.jpg")
-        cv2.imwrite(dest_dir, frame)
-        counter += 1
 
 
 # Visualizzazione
@@ -123,44 +92,36 @@ def draw_landmarks_on_image(bgr_image, detection_result):
 
 
 while True:
-    class_name = datetime.datetime.now()
-    if not os.path.exists(os.path.join(DATA_DIR, str(class_name))):
-        os.makedirs(os.path.join(DATA_DIR, str(class_name)))
+    ret, frame = cap.read()
+    frame = cv2.flip(frame, 1)
 
-    while True:
-        ret, frame = cap.read()
-        frame = cv2.flip(frame, 1)
+    if not ret:
+        sys.exit("could not take webcam capture")
 
-        if not ret:
-            sys.exit("could not take webcam capture")
+    cv2.putText(
+        frame,
+        "Pronto! Premi W per iniziare, Q per uscire",
+        (100, 50),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1.3,
+        (0, 255, 0),
+        3,
+        cv2.LINE_AA,
+    )
 
-        cv2.putText(
-            frame,
-            "Pronto! Premi W per iniziare, Q per uscire",
-            (100, 50),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            1.3,
-            (0, 255, 0),
-            3,
-            cv2.LINE_AA,
-        )
+    # runna in un thread separato
+    frame_timestamp_ms = int(time.time() * 1000)
 
-        # runna in un thread separato
-        frame_timestamp_ms = int(time.time() * 1000)
+    rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
 
-        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
+    detector.detect_async(mp_image, frame_timestamp_ms)
 
-        detector.detect_async(mp_image, frame_timestamp_ms)
+    if vision_result is not None:
+        frame = draw_landmarks_on_image(frame, vision_result)
 
-        if vision_result is not None:
-            frame = draw_landmarks_on_image(frame, vision_result)
+    cv2.imshow("webcam", frame)
+    key = cv2.waitKey(25)
 
-        cv2.imshow("webcam", frame)
-        key = cv2.waitKey(25)
-
-        if key == ord("w"):
-            collect(class_name, dataset_size)
-            break
-        elif key == ord("q"):
-            sys.exit()
+    if key == ord("q"):
+        sys.exit()
