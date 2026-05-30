@@ -2,7 +2,7 @@ import cv2
 import sys
 import numpy as np
 import mediapipe as mp
-import string
+from sklearn.preprocessing import MinMaxScaler
 import time
 import pickle
 from mediapipe.tasks.python import vision
@@ -68,9 +68,6 @@ class HandPredictor:
         if not ret:
             sys.exit("could not take webcam capture")
 
-        write_text(frame, "Premi Q per uscire", 50, 50)
-        write_text(frame, "Premi C per eliminare l'ultima lettera", 50, 90)
-
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
 
@@ -81,9 +78,12 @@ class HandPredictor:
             for i in range(len(self.vision_result.handedness)):
                 handedness = self.vision_result.handedness[i][0].category_name
                 landmarks = self.vision_result.hand_landmarks[i]
+                print(landmarks[0])
 
-                if handedness == "Right":
-                    self.predict_right(frame, landmarks)
+                # if handedness == "Right":
+                #     self.predict_right(frame, landmarks)
+
+                self.predict_right(frame, landmarks)
 
         # diesgnamo DOPO aver usato il modello!
         # altrimenti i landmarks potrebbero interferire
@@ -94,6 +94,9 @@ class HandPredictor:
             write_text(frame, "Non hai ancora scritto nulla!", 50, 200)
         else:
             write_text(frame, "Hai scritto: '" + str(self.curr_sentence) + "'", 50, 200)
+
+        write_text(frame, "Premi Q per uscire", 50, 50)
+        write_text(frame, "Premi C per eliminare l'ultima lettera", 50, 90)
 
         cv2.imshow("webcam", frame)
         key = cv2.waitKey(25)
@@ -111,11 +114,9 @@ class HandPredictor:
         cv2.destroyAllWindows()
 
     def predict_right(self, frame, landmarks):
-        window_width = frame.shape[1]
-        window_height = frame.shape[0]
-        vector = get_absolute_landmarks(landmarks, window_width, window_height)
+        vector = get_flattened_landmarks(landmarks)
 
-        vector = normalize_array(np.array(vector))
+        vector = norm_min_max(np.array(vector).reshape(-1, 1))
         vector = np.array(vector).reshape(1, -1)
 
         curr_pred = self.alphabet_model.predict(vector)[0]
@@ -141,25 +142,17 @@ class HandPredictor:
         write_text(frame, "Predizione: " + pred_to_char(curr_pred).upper(), 50, 300)
 
 
-# normalizza il vettore con valori da 0 ad 1
-def normalize_array(vec: np.ndarray) -> list:
-    vec = np.asarray(vec, dtype=float).flatten()
+def norm_min_max(vec: np.ndarray) -> list:
+    scaler = MinMaxScaler()
+    norm = scaler.fit_transform(vec.reshape(-1, 1))
+    return norm.reshape(1, -1)[0].tolist()
 
-    v_min = vec.min()
-    v_max = vec.max()
-
-    norm = (vec - v_min) / (v_max - v_min)
-    return norm.tolist()
-
-
-# il modello che usiamo richiede coordinate NON normalizzate
-def get_absolute_landmarks(landmark, window_w: int, window_h: int) -> list:
+def get_flattened_landmarks(landmark) -> list:
     vector = []
 
     for marker in landmark:
-        # Get X and Y keypoint not normalized
-        vector.append(marker.x * window_w)
-        vector.append(marker.y * window_h)
+        vector.append(marker.x)
+        vector.append(marker.y)
 
     return vector
 
@@ -178,7 +171,7 @@ def write_text(image, text, pos_x, pos_y):
 
 
 def pred_to_char(pred):
-    alphabet = list(string.ascii_lowercase)
+    alphabet = list("abcdefhiklmnopqrtuvwxy")
     return alphabet[pred]
 
 
