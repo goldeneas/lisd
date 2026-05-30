@@ -1,5 +1,6 @@
 import pickle
 import glob
+import sys
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
@@ -10,49 +11,45 @@ from sklearn.metrics import (classification_report, accuracy_score,
 import matplotlib.pyplot as plt
 import os
 
-vettori_totali = []
-classi_totali = []
-cartella_dati = "data"
-LUNGHEZZA_ATTESA = 42
+final_vecs = []
+final_classes = []
+output_dir = "data"
+expected_vec_len = 42
+model_output_name = "trained_knn_model.pkl"
 
 labels = "abcdefhiklmnopqrtuvwxy"
 print("Label settati: " + labels)
 
-pattern_vettori = os.path.join(cartella_dati, "**", "vectors_*.pkl")
-file_vettori = glob.glob(pattern_vettori, recursive=True)
+vec_pattern = os.path.join(output_dir, "**", "vectors_*.pkl")
+vec_files = glob.glob(vec_pattern, recursive=True)
 
-if not file_vettori:
+if not vec_files:
     raise FileNotFoundError(
-        f"Non ho trovato nessun file 'vectors_*.pkl' in '{cartella_dati}'."
+        f"Non ho trovato nessun file 'vectors_*.pkl' in '{output_dir}'."
     )
 
-for path_vettore in sorted(file_vettori):
-    print(f"Carico {path_vettore}")
+print("Caricamento files...")
+for path_vettore in sorted(vec_files):
     path_classe = path_vettore.replace("vectors_", "classes_")
 
     if not os.path.exists(path_classe):
-        print(f"  [SKIP] Manca il file classi '{path_classe}'")
-        continue
+        raise RuntimeError(f"Manca il file classi '{path_classe}'!")
 
     with open(path_vettore, "rb") as f_v:
         dati_vettore = pickle.load(f_v)
     with open(path_classe, "rb") as f_c:
         dati_classe = pickle.load(f_c)
 
-    vettori_puliti = []
-    classi_pulite = []
     for v, c in zip(dati_vettore, dati_classe):
-        if len(v) != LUNGHEZZA_ATTESA:
-            print(f"  [REMOVE] len={len(v)}, classe={c}")
+        if len(v) == expected_vec_len:
+            final_vecs.append(v)
+            final_classes.append(c)
         else:
-            vettori_puliti.append(v)
-            classi_pulite.append(c)
+            raise RuntimeError(f"Un vettore non ha la grandezza corretta! len={len(v)}, classe={c}")
+            
 
-    vettori_totali.extend(vettori_puliti)
-    classi_totali.extend(classi_pulite)
-
-print(f"\nFile caricati : {len(file_vettori)}")
-print(f"Campioni totali: {len(vettori_totali)}")
+print(f"\nFile caricati : {len(vec_files)}")
+print(f"Campioni totali: {len(final_vecs)}")
 
 def normalize_array(vec: np.ndarray) -> list:
     vec = np.asarray(vec, dtype=float).flatten()
@@ -72,16 +69,14 @@ def normalize_array(vec: np.ndarray) -> list:
 
     return vec.tolist()
 
-vettori_normalizzati = [normalize_array(np.array(v)) for v in vettori_totali]
+# normalizziamo tutti i vettori
+vettori_normalizzati = [normalize_array(np.array(v)) for v in final_vecs]
 
-letters = {letter: idx for idx, letter in enumerate(labels)}
+letters_to_idx = {letter: idx for idx, letter in enumerate(labels)}
 
 classi_int = []
-for c in classi_totali:
-    if isinstance(c, str):
-        classi_int.append(letters[c.lower()])
-    else:
-        classi_int.append(c)  # già intero
+for c in final_classes:
+   classi_int.append(letters_to_idx[c.lower()])
 
 X = np.array(vettori_normalizzati)
 y = np.array(classi_int)
@@ -90,8 +85,8 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
 
-knn = KNeighborsClassifier(n_neighbors=5)
 print("\nAddestramento...")
+knn = KNeighborsClassifier(n_neighbors=5)
 knn.fit(X_train, y_train)
 
 y_pred = knn.predict(X_test)
@@ -109,8 +104,7 @@ fig, ax = plt.subplots(figsize=(12, 12))
 disp.plot(ax=ax)
 plt.tight_layout()
 plt.savefig("confusion_matrix.png", dpi=150)
-plt.show()
 
-with open("trained_knn_model.pkl", "wb") as f:
+with open(model_output_name, "wb") as f:
     pickle.dump(knn, f, protocol=pickle.HIGHEST_PROTOCOL)
-print("\nModello salvato come 'trained_knn_model.pkl'")
+print(f"\nModello salvato come '{model_output_name}'")
