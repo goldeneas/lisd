@@ -55,7 +55,7 @@ class HandPredictor:
 
     def update(self):
         if not self.is_started:
-            print("Tried updating HandPrediction without starting!")
+            print("tried updating HandPrediction without starting!")
             return
 
         if not self.mp_detector:
@@ -170,7 +170,7 @@ def write_text(image, text, pos_x, pos_y):
         text,
         (pos_x, pos_y),
         cv2.FONT_HERSHEY_SIMPLEX,
-        1.3,
+        1,
         (0, 255, 0),
         3,
         cv2.LINE_AA,
