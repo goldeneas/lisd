@@ -78,12 +78,9 @@ class HandPredictor:
             for i in range(len(self.vision_result.handedness)):
                 handedness = self.vision_result.handedness[i][0].category_name
                 landmarks = self.vision_result.hand_landmarks[i]
-                print(landmarks[0])
 
-                # if handedness == "Right":
-                #     self.predict_right(frame, landmarks)
-
-                self.predict_right(frame, landmarks)
+                if handedness == "Left":
+                    self.predict_left(frame, landmarks)
 
         # diesgnamo DOPO aver usato il modello!
         # altrimenti i landmarks potrebbero interferire
@@ -113,7 +110,7 @@ class HandPredictor:
         self.cap.release()
         cv2.destroyAllWindows()
 
-    def predict_right(self, frame, landmarks):
+    def predict_left(self, frame, landmarks):
         vector = get_flattened_landmarks(landmarks)
 
         vector = normalize_array(np.array(vector).reshape(-1, 1))
