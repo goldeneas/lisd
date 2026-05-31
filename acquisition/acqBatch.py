@@ -20,8 +20,9 @@ class BatchProcessor:
         
         self.output_vectors = []
         self.output_classes = []
+        self.prev_len = None
 
-    def get_mediapipe_keypoints(self, landmark):
+    def get_flattened_array(self, landmark):
         if self.model_type == "Hand":
             vector = []
             for markers in landmark:
@@ -47,8 +48,6 @@ class BatchProcessor:
                     self.output_vectors = []
                     self.output_classes = []
             
-            current_label = label
-            
             if not os.path.exists(img_path):
                 print(f"Warning: Image not found at {img_path}")
                 continue
@@ -62,12 +61,27 @@ class BatchProcessor:
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2image)
             
             results = self.mp_model.detect(mp_image)
+
+            if current_label != label:
+                print(f"Processing label {label}...")
+
+            current_label = label
             
             if results.hand_landmarks:
-                vector = self.get_mediapipe_keypoints(results.hand_landmarks)
+                vector = self.get_flattened_array(results.hand_landmarks)
+
+                curr_len = len(vector)
+                if not self.prev_len:
+                    self.prev_len = curr_len
+
+                if self.prev_len != curr_len:
+                    print("\nWARNING! Found mismatching lengths")
+                    print(f"Path is: {img_path}")
+                    print(f"Current image landmark length: {curr_len}")
+                    print(f"Was expecting length: {self.prev_len}\n")
+                
                 self.output_vectors.append(vector)
                 self.output_classes.append(label)
-                print(f"Processed {img_path}: Hand detected with label '{label}'.")
             else:
                 print(f"Processed {img_path}: No hand detected.")
         
