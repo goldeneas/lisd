@@ -78,10 +78,11 @@ class BatchProcessor:
                     print("\nWARNING! Found mismatching lengths")
                     print(f"Path is: {img_path}")
                     print(f"Current image landmark length: {curr_len}")
-                    print(f"Was expecting length: {self.prev_len}\n")
-                
-                self.output_vectors.append(vector)
-                self.output_classes.append(label)
+                    print(f"Was expecting length: {self.prev_len}")
+                    print("SKIPPING...\n")
+                else:
+                    self.output_vectors.append(vector)
+                    self.output_classes.append(label)
             else:
                 print(f"Processed {img_path}: No hand detected.")
         
