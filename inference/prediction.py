@@ -125,7 +125,7 @@ class HandPredictor:
 
         if self.pred_counter >= self.confirm_counter:
             self.pred_counter = 0
-            self.curr_sentence += pred_to_char(curr_pred)
+            self.curr_sentence += curr_pred
 
         self.last_pred = curr_pred
 
@@ -136,7 +136,7 @@ class HandPredictor:
         cv2.rectangle(frame, (50, 320), (450, 340), (100, 100, 100), -1)
         cv2.rectangle(frame, (50, 320), (50 + progress_width, 340), (0, 255, 0), -1)
 
-        write_text(frame, "Predizione: " + pred_to_char(curr_pred).upper(), 50, 300)
+        write_text(frame, "Predizione: " + curr_pred.upper(), 50, 300)
 
 
 def normalize_array(vec: np.ndarray) -> list:
@@ -178,12 +178,6 @@ def write_text(image, text, pos_x, pos_y):
         3,
         cv2.LINE_AA,
     )
-
-
-def pred_to_char(pred):
-    alphabet = list("abcdefhiklmnopqrtuvwxy")
-    return alphabet[pred]
-
 
 # Visualizzazione
 # https://colab.research.google.com/github/googlesamples/mediapipe/blob/main/examples/hand_landmarker/python/hand_landmarker.ipynb#scrollTo=s3E6NFV-00Qt&uniqifier=1
