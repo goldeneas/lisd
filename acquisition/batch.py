@@ -1,36 +1,28 @@
-#!/usr/bin/env python
-# coding: utf-8
-
 import cv2
 import os
 import pickle
 import datetime
 import mediapipe as mp
-from MediapipeModels import MediapipeHandModel
+from mediapipe_model import MediapipeHandModel
 from mediapipe.tasks.python import vision
 
 class BatchProcessor:
     def __init__(self, m_type='Hand'):
         self.model_type = m_type
-        if m_type == 'Hand':
-            self.mp_class = MediapipeHandModel(running_mode=vision.RunningMode.IMAGE)
-            self.mp_model = self.mp_class.return_hand_model()
-        else:
-            raise ValueError(f"Model type {m_type} not supported for batch processing.")
+        self.mp_class = MediapipeHandModel(running_mode=vision.RunningMode.IMAGE)
+        self.mp_model = self.mp_class.return_hand_model()
         
         self.output_vectors = []
         self.output_classes = []
         self.prev_len = None
 
     def get_flattened_array(self, landmark):
-        if self.model_type == "Hand":
-            vector = []
-            for markers in landmark:
-                for mark in markers:
-                    vector.append(mark.x)
-                    vector.append(mark.y)
-            return vector
-        return []
+        vector = []
+        for markers in landmark:
+            for mark in markers:
+                vector.append(mark.x)
+                vector.append(mark.y)
+        return vector
 
     def process_images(self, image_data):
         """

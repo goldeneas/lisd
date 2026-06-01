@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-# coding: utf-8
-
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from mediapipe.tasks.python.vision import drawing_utils
@@ -10,7 +7,7 @@ import os
 import urllib.request
 
 class MediapipeHandModel:
-    def __init__(self, model_path='hand_landmarker.task', running_mode=vision.RunningMode.VIDEO):
+    def __init__(self, model_path='hand_landmarker.task', running_mode=vision.RunningMode.IMAGE):
         self.model_path = model_path
         self.running_mode = running_mode
         self._download_model_if_needed()

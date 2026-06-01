@@ -1,9 +1,3 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[3]:
-
-
 import argparse
 import os
 
@@ -40,27 +34,18 @@ def main():
     parser.add_argument("-l", "--label", type=str, default=None, help="Label for batch processed images. If omitted and -i is a directory, subdirectory names are used as labels.")
     args = parser.parse_args()
 
-    if args.images:
-        image_data = get_image_data(args.images, args.label)
-        
-        if image_data:
-            from acqBatch import BatchProcessor
-            bp = BatchProcessor(m_type="Hand")
-            bp.process_images(image_data)
-        else:
-            print("No valid images found for processing.")
+    if not args.images:
+        print("You must specify the images path with the '-i' argument.")
+        return
+
+    image_data = get_image_data(args.images, args.label)
+    
+    if image_data:
+        from batch import BatchProcessor
+        bp = BatchProcessor(m_type="Hand")
+        bp.process_images(image_data)
     else:
-        from acqInterface import Interface
-        g = Interface('python acquisition tool', 600, 400)
-        g.set_mediapipe_model("Hand")
-        g.__initGUI__()
+        print("No valid images found for processing.")
 
 if __name__ == '__main__':
     main()
-
-
-# In[ ]:
-
-
-
-
