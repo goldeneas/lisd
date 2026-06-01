@@ -39,6 +39,8 @@ class BatchProcessor:
         current_label = None
         self.output_vectors = []
         self.output_classes = []
+
+        total_skipped = 0
         
         for img_path, label in image_data:
             # If label changes and we have data, save current batch
@@ -80,6 +82,7 @@ class BatchProcessor:
                     print(f"Current image landmark length: {curr_len}")
                     print(f"Was expecting length: {self.prev_len}")
                     print("SKIPPING...\n")
+                    total_skipped += 1
                 else:
                     self.output_vectors.append(vector)
                     self.output_classes.append(label)
@@ -91,6 +94,8 @@ class BatchProcessor:
             self.save_outputs(current_label)
         else:
             print("No vectors captured in the final batch, nothing to save.")
+
+        print(f"Skipped a total of {total_skipped} images")
 
     def save_outputs(self, label, output_path="."):
         str_id = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -1,6 +1,7 @@
 import pickle
 import glob
 import sys
+from typing import final
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import MinMaxScaler
@@ -14,11 +15,8 @@ import os
 final_vecs = []
 final_classes = []
 output_dir = "data"
-expected_vec_len = 42
+expected_vec_len = 42 # i 21 landmark per una mano, moltiplicati per le 2 coordinate (x ed y)
 model_output_name = "trained_knn_model.pkl"
-
-labels = "abcdefhiklmnopqrtuvwxy"
-print("Label settati: " + labels)
 
 vec_pattern = os.path.join(output_dir, "**", "vectors_*.pkl")
 vec_files = glob.glob(vec_pattern, recursive=True)
@@ -45,7 +43,8 @@ for path_vettore in sorted(vec_files):
             final_vecs.append(v)
             final_classes.append(c)
         else:
-            raise RuntimeError(f"Un vettore non ha la grandezza corretta! len={len(v)}, classe={c}")
+            print(f"Un vettore non ha la grandezza corretta! len={len(v)}, classe={c}, expLen={expected_vec_len}")
+            raise RuntimeError()
             
 
 print(f"\nFile caricati : {len(vec_files)}")
@@ -69,17 +68,14 @@ def normalize_array(vec: np.ndarray) -> list:
 
     return vec.tolist()
 
+unique_labels = sorted(list(set(c.lower() for c in final_classes)))
+print(unique_labels)
+
 # normalizziamo tutti i vettori
-vettori_normalizzati = [normalize_array(np.array(v)) for v in final_vecs]
+normalized_vecs = [normalize_array(np.array(v)) for v in final_vecs]
 
-letters_to_idx = {letter: idx for idx, letter in enumerate(labels)}
-
-classi_int = []
-for c in final_classes:
-   classi_int.append(letters_to_idx[c.lower()])
-
-X = np.array(vettori_normalizzati)
-y = np.array(classi_int)
+X = np.array(normalized_vecs)
+y = np.array(final_classes)
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
@@ -95,11 +91,11 @@ print(f"\nAccuracy : {accuracy_score(y_test, y_pred):.4f}")
 print(f"Recall   : {recall_score(y_test, y_pred, average='macro'):.4f}")
 print(f"Precision: {precision_score(y_test, y_pred, average='macro'):.4f}")
 print(f"F1       : {f1_score(y_test, y_pred, average='macro'):.4f}")
-print("\n", classification_report(y_test, y_pred, target_names=list(labels)))
+print("\n", classification_report(y_test, y_pred, target_names=list(unique_labels)))
 
 cm = confusion_matrix(y_test, y_pred)
 disp = ConfusionMatrixDisplay(confusion_matrix=cm,
-                               display_labels=list(labels))
+                               display_labels=list(unique_labels))
 fig, ax = plt.subplots(figsize=(12, 12))
 disp.plot(ax=ax)
 plt.tight_layout()
