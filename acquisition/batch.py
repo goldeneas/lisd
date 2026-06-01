@@ -16,6 +16,7 @@ class BatchProcessor:
         self.output_classes = []
         self.prev_len = None
 
+
     def get_flattened_array(self, landmark):
         vector = []
         for markers in landmark:
@@ -24,10 +25,26 @@ class BatchProcessor:
                 vector.append(mark.y)
         return vector
 
+    def extract_landmarks(self, cv2_image):
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2_image)
+        results = self.mp_model.detect(mp_image)
+        if results.hand_landmarks:
+            return self.get_flattened_array(results.hand_landmarks)
+        return None
+
+    def add_to_batch(self, vector, label, path_info):
+        curr_len = len(vector)
+        if not self.prev_len:
+            self.prev_len = curr_len
+
+        if self.prev_len != curr_len:
+            print(f"\nWARNING! Found mismatching lengths for {path_info}")
+            print(f"Current length: {curr_len} | Expected: {self.prev_len}. SKIPPING...\n")
+        else:
+            self.output_vectors.append(vector)
+            self.output_classes.append(label)
+
     def process_images(self, image_data):
-        """
-        image_data: List of (image_path, label) tuples.
-        """
         current_label = None
         self.output_vectors = []
         self.output_classes = []
@@ -52,35 +69,18 @@ class BatchProcessor:
                 continue
                 
             cv2image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2image)
-            
-            results = self.mp_model.detect(mp_image)
 
             if current_label != label:
                 print(f"Processing label {label}...")
-
             current_label = label
-            
-            if results.hand_landmarks:
-                vector = self.get_flattened_array(results.hand_landmarks)
 
-                curr_len = len(vector)
-                if not self.prev_len:
-                    self.prev_len = curr_len
-
-                if self.prev_len != curr_len:
-                    print("\nWARNING! Found mismatching lengths")
-                    print(f"Path is: {img_path}")
-                    print(f"Current image landmark length: {curr_len}")
-                    print(f"Was expecting length: {self.prev_len}")
-                    print("SKIPPING...\n")
-                    total_skipped += 1
-                else:
-                    self.output_vectors.append(vector)
-                    self.output_classes.append(label)
+            orig_vector = self.extract_landmarks(cv2image)
+            if orig_vector:
+                self.add_to_batch(orig_vector, label, img_path)
             else:
-                print(f"Processed {img_path}: No hand detected.")
-        
+                print(f"Processed original {img_path}: No hand detected.")
+                total_skipped += 1
+
         # Save the last batch
         if self.output_vectors:
             self.save_outputs(current_label)
