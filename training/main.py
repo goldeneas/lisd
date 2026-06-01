@@ -1,13 +1,9 @@
 import pickle
 import glob
-import sys
-from typing import final
 import numpy as np
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import MinMaxScaler
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import (classification_report, accuracy_score,
-                             recall_score, precision_score, f1_score,
                              confusion_matrix, ConfusionMatrixDisplay)
 import matplotlib.pyplot as plt
 import os
@@ -88,9 +84,6 @@ knn.fit(X_train, y_train)
 y_pred = knn.predict(X_test)
 
 print(f"\nAccuracy : {accuracy_score(y_test, y_pred):.4f}")
-print(f"Recall   : {recall_score(y_test, y_pred, average='macro'):.4f}")
-print(f"Precision: {precision_score(y_test, y_pred, average='macro'):.4f}")
-print(f"F1       : {f1_score(y_test, y_pred, average='macro'):.4f}")
 print("\n", classification_report(y_test, y_pred, target_names=list(unique_labels)))
 
 cm = confusion_matrix(y_test, y_pred)
