@@ -7,14 +7,13 @@ from mediapipe_model import MediapipeHandModel
 from mediapipe.tasks.python import vision
 
 class BatchProcessor:
-    def __init__(self, m_type='Hand'):
-        self.model_type = m_type
+    def __init__(self, expected_len=None):
         self.mp_class = MediapipeHandModel(running_mode=vision.RunningMode.IMAGE)
         self.mp_model = self.mp_class.return_hand_model()
         
         self.output_vectors = []
         self.output_classes = []
-        self.prev_len = None
+        self.prev_len = expected_len
 
 
     def get_flattened_array(self, landmark):

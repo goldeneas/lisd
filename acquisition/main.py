@@ -31,6 +31,7 @@ def get_image_data(input_paths, provided_label):
 def main():
     parser = argparse.ArgumentParser(description="Acquisition tool for keypoints.")
     parser.add_argument("-i", "--images", nargs='*', help="List of image paths or a directory for batch processing.")
+    parser.add_argument("-e", "--len", type=int, help="Expected class length.")
     parser.add_argument("-l", "--label", type=str, default=None, help="Label for batch processed images. If omitted and -i is a directory, subdirectory names are used as labels.")
     args = parser.parse_args()
 
@@ -42,7 +43,7 @@ def main():
     
     if image_data:
         from batch import BatchProcessor
-        bp = BatchProcessor(m_type="Hand")
+        bp = BatchProcessor(expected_len=args.len)
         bp.process_images(image_data)
     else:
         print("No valid images found for processing.")
