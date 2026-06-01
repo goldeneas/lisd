@@ -80,10 +80,37 @@ class HandPredictor:
                 handedness = self.vision_result.handedness[i][0].category_name
                 landmarks = self.vision_result.hand_landmarks[i]
 
-                if handedness == "Left":
-                    self.predict_left(frame, landmarks)
+                vector = get_flattened_landmarks(landmarks)
+
+                vector = normalize_array(np.array(vector).reshape(-1, 1))
+                vector = np.array(vector).reshape(1, -1)
+                curr_pred = self.predict_left(vector) if handedness == "Left" else self.predict_right(vector)
+
+                if self.last_pred == curr_pred:
+                    self.pred_counter += 1
                 else:
-                    self.predict_right(frame, landmarks)
+                    self.pred_counter = 0
+
+                if self.pred_counter >= self.confirm_counter:
+                    self.pred_counter = 0
+
+                    if curr_pred == "space":
+                        self.curr_sentence += " "
+                    elif curr_pred == "del":
+                        self.curr_sentence = self.curr_sentence[:-1]
+                    else:
+                        self.curr_sentence += curr_pred
+
+                self.last_pred = curr_pred
+
+                progress_width = int(
+                    (self.pred_counter / self.confirm_counter) * 400
+                )  # 400 pixel max
+
+                cv2.rectangle(frame, (50, 320), (450, 340), (100, 100, 100), -1)
+                cv2.rectangle(frame, (50, 320), (50 + progress_width, 340), (0, 255, 0), -1)
+
+                write_text(frame, "Predizione: " + curr_pred.upper(), 50, 300)
 
         # diesgnamo DOPO aver usato il modello!
         # altrimenti i landmarks potrebbero interferire
@@ -113,62 +140,12 @@ class HandPredictor:
         self.cap.release()
         cv2.destroyAllWindows()
 
-    def predict_left(self, frame, landmarks):
-        vector = get_flattened_landmarks(landmarks)
+    def predict_left(self, vector):
+        return self.alphabet_model.predict(vector)[0]
 
-        vector = normalize_array(np.array(vector).reshape(-1, 1))
-        vector = np.array(vector).reshape(1, -1)
 
-        curr_pred = self.alphabet_model.predict(vector)[0]
-
-        if self.last_pred == curr_pred:
-            self.pred_counter += 1
-        else:
-            self.pred_counter = 0
-
-        if self.pred_counter >= self.confirm_counter:
-            self.pred_counter = 0
-            self.curr_sentence += curr_pred
-
-        self.last_pred = curr_pred
-
-        progress_width = int(
-            (self.pred_counter / self.confirm_counter) * 400
-        )  # 400 pixel max
-
-        cv2.rectangle(frame, (50, 320), (450, 340), (100, 100, 100), -1)
-        cv2.rectangle(frame, (50, 320), (50 + progress_width, 340), (0, 255, 0), -1)
-
-        write_text(frame, "Predizione: " + curr_pred.upper(), 50, 300)
-
-    def predict_right(self, frame, landmarks):
-        vector = get_flattened_landmarks(landmarks)
-
-        vector = normalize_array(np.array(vector).reshape(-1, 1))
-        vector = np.array(vector).reshape(1, -1)
-
-        curr_pred = self.digits_model.predict(vector)[0]
-
-        if self.last_pred == curr_pred:
-            self.pred_counter += 1
-        else:
-            self.pred_counter = 0
-
-        if self.pred_counter >= self.confirm_counter:
-            self.pred_counter = 0
-            self.curr_sentence += curr_pred
-
-        self.last_pred = curr_pred
-
-        progress_width = int(
-            (self.pred_counter / self.confirm_counter) * 400
-        )  # 400 pixel max
-
-        cv2.rectangle(frame, (50, 320), (450, 340), (100, 100, 100), -1)
-        cv2.rectangle(frame, (50, 320), (50 + progress_width, 340), (0, 255, 0), -1)
-
-        write_text(frame, "Predizione: " + curr_pred.upper(), 50, 300)
-
+    def predict_right(self, vector):
+        return self.digits_model.predict(vector)[0]
 
 def normalize_array(vec: np.ndarray) -> list:
     vec = np.asarray(vec, dtype=float).flatten()
