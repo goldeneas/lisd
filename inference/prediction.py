@@ -19,7 +19,7 @@ class HandPredictor:
         self.is_started = False
         self.last_pred = None
         self.pred_counter = 0
-        self.confirm_counter = 30
+        self.confirm_counter = 20
         self.curr_sentence = ""
         self.flip_frame = True
         self.vision_result = None
