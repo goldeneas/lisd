@@ -1,4 +1,4 @@
-class KNNHandPredictionResult:
+class HandPredictionResult:
     def __init__(self, prediction, handedness, landmarks):
         self._prediction = prediction
         self._handedness = handedness

@@ -5,25 +5,32 @@ from knn_hand_prediction import KNNHandPredictor
 is_webcam_flipped = True
 
 webcam = WebcamStream(is_webcam_flipped)
+
 knn_predictor = KNNHandPredictor(is_webcam_flipped)
+tm_predictor = TMHandPredictor(is_webcam_flipped)
 
 webcam.start()
 knn_predictor.start()
+tm_predictor.start()
+
+game_screen = GameScreen(knn_predictor, tm_predictor)
+coco_screen = CocoScreen()
+
+target_word = None
+find_coco_object = False
 
 while webcam.is_started():
     frame = webcam.read_frame()
-    results = knn_predictor.predict(frame)
-    frame = webcam.draw_landmarks(frame, results)
 
-    if results:
-        result = results[0]
+    if find_coco_object:
+        target_word = coco_screen.find_object(webcam)
 
-        # qui dovremmo integrare teachable machine
-        # prendere la sua predizione e controllarne la confidenza
-        prediction = result.prediction()
-        webcam.register_prediction(prediction)
+    if target_word:
+        game_screen.set_target_word(target_word)
+        game_screen.start_game(webcam)
 
-    webcam.show_prediction_progress(frame)
+        target_word = None
+
     draw.write_text(frame, "Premi Q per uscire", 100, 100)
     webcam.show(frame)
 
