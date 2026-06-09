@@ -32,7 +32,6 @@ while webcam.is_started():
 
         target_word = None
 
-    draw.write_text(frame, "Premi Q per uscire", 100, 100)
     webcam.show(frame)
 
 knn_predictor.close()

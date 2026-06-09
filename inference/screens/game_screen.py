@@ -1,4 +1,14 @@
 class GameScreen:
+    def __init__(hand_predictor):
+        self._hand_predictor = hand_predictor
+        self._target_word = None
+
+    def start_game(self, webcam):
+        pass
+
+    def set_target_word(self, word):
+        self._target_word = word
+
     def draw_landmarks(self, frame, prediction_results):
         curr_frame = np.copy(frame)
         curr_frame = cv2.cvtColor(curr_frame, cv2.COLOR_RGB2BGR)
