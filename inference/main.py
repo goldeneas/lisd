@@ -8,12 +8,13 @@ webcam = WebcamStream(is_webcam_flipped)
 
 knn_predictor = KNNHandPredictor(is_webcam_flipped)
 tm_predictor = TMHandPredictor(is_webcam_flipped)
+hand_predictor = HandPredictor(tm_hand_predictor, knn_hand_predictor)
 
 webcam.start()
 knn_predictor.start()
 tm_predictor.start()
 
-game_screen = GameScreen(knn_predictor, tm_predictor)
+game_screen = GameScreen(hand_predictor)
 coco_screen = CocoScreen()
 
 target_word = None
