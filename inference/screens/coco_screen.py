@@ -1,3 +1,66 @@
+import cv2
+from cvlib.object_detection import YOLO
+
 class CocoScreen:
+
+    def __init__(self):
+        self.ver = "tiny"
+
     def find_object(self, webcam):
-        pass
+
+        # Importa il modello YOLO e le label del dataset COCO da file
+        if(self.ver=="tiny"):
+            yolo = YOLO("screens/YOLOv4/yolov4-tiny.weights", 
+                        "screens/YOLOv4/yolov4-tiny.cfg", 
+                        "screens/YOLOv4/coco.names")
+        else:
+            yolo = YOLO("screens/YOLOv4/yolov4.weights", 
+                        "screens/YOLOv4/yolov4.cfg", 
+                        "screens/YOLOv4/coco.names")
+        
+
+        while True:
+            # Prende l'immagine dalla webcam
+            img = webcam.read_frame()
+                
+            # Object detection
+            bbox, label, conf = yolo.detect_objects(img)
+
+            # Liste per il filtraggio degli oggetti rilevati
+            filtered_bbox = []
+            filtered_label = []
+            filtered_conf = []
+
+            for b, l, c in zip(bbox, label, conf):
+                if l not in ('person', 'chair', 'laptop'):  # Esclude il calcolo se l'oggetto è nelle categorie preselezionate nella tupla
+                    filtered_bbox.append(b)
+                    filtered_label.append(l)
+                    filtered_conf.append(c)
+
+
+            # Controllo tasti premuti da tastiera
+            keyboard_input = cv2.waitKey(1)
+
+            # Se rileva gli oggetti desiderati, ritorna la label dell'oggetto con probabilità più alta
+            if filtered_label:
+                indice_maxconf = filtered_conf.index(max(filtered_conf))
+                ret = filtered_label[indice_maxconf]
+
+                # Disegno riquadro intorno all'oggetto rilevato,
+                # vengono passate a YOLO delle liste contenenti il solo elemento con più confidenza
+                yolo.draw_bbox(img, [filtered_bbox[indice_maxconf]], 
+                               [filtered_label[indice_maxconf]], 
+                               [filtered_conf[indice_maxconf]], write_conf=True)
+                
+                # Show dell'immagine per 3 secondi
+                webcam.show(img)
+                cv2.waitKey(3000)
+
+                return ret
+
+            # Se si preme il tasto 'esc' sulla tastiera, si interrompe la ObjectDetection
+            if keyboard_input == 27:
+                return None
+            
+            # Show dell'immagine
+            webcam.show(img)
