@@ -4,11 +4,12 @@ class HandPredictionResult:
         self._handedness = handedness
         self._landmarks = landmarks
 
+    def set_prediction(self, prediction):
+        self._prediction = prediction
+
     def prediction(self):
         return self._prediction
 
     def handedness(self):
-        return self._handedness
+        return self
 
-    def landmarks(self):
-        return self._landmarks
