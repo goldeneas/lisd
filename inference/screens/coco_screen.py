@@ -39,7 +39,7 @@ class CocoScreen:
 
 
             # Controllo tasti premuti da tastiera
-            keyboard_input = cv2.waitKey(1)
+            keyboard_input = cv2.waitKey(25)
 
             # Se rileva gli oggetti desiderati, ritorna la label dell'oggetto con probabilità più alta
             if filtered_label:
