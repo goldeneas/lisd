@@ -44,11 +44,10 @@ class TMHandPredictor:
             return TMHandPredictionResult("Non avviato", 0.0)
 
         # Se la webcam è flippata orizzontalmente (effetto specchio), 
-        # si potrebbe non voler flippare di nuovo la stessa per il modello TM, a seconda 
-        # del modello.
-        # Se TM fa fatica a riconoscere la mano sinistra/destra:
+        # si potrebbe non voler flippare di nuovo la stessa per il modello TM.
+        # NOTA CORRETTA: Bisogna riassegnare il frame alla variabile!
         if self._is_webcam_flipped:
-             cv2.flip(frame, 1) # se serve
+             frame = cv2.flip(frame, 1)
 
         # Passaggi 1 e 2: Crop ed eliminazione del background
         processed_frame = self._preprocess_hand(frame)
@@ -72,6 +71,51 @@ class TMHandPredictor:
         return TMHandPredictionResult(class_name, confidence_score)
 
     def _preprocess_hand(self, frame):
-        # ... [Il codice del crop HSV e sfondo nero rimane IDENTICO a prima] ...
-        # (Lo ometto qui per brevità, incolla quello del messaggio precedente)
-        pass
+        """
+        Isola la mano usando i colori HSV, esegue il crop e applica lo sfondo nero.
+        """
+        # 1. Converti il frame in spazio colore HSV
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+
+        # 2. Definisci il range del colore della pelle
+        lower_skin = np.array([0, 20, 70], dtype=np.uint8)
+        upper_skin = np.array([20, 255, 255], dtype=np.uint8)
+
+        # 3. Crea e pulisci la maschera
+        mask = cv2.inRange(hsv, lower_skin, upper_skin)
+        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+        mask = cv2.GaussianBlur(mask, (5, 5), 0)
+
+        # 4. Trova i contorni
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+        if not contours:
+            return None
+
+        # 5. Assumiamo che il contorno più grande sia la mano
+        max_contour = max(contours, key=cv2.contourArea)
+
+        # 6. Ignora i falsi positivi troppo piccoli
+        if cv2.contourArea(max_contour) < 2000:
+            return None
+
+        # 7. Calcola il Bounding Box e i margini
+        x, y, w, h = cv2.boundingRect(max_contour)
+        margin = 20
+        h_img, w_img, _ = frame.shape
+        x_min = max(0, x - margin)
+        y_min = max(0, y - margin)
+        x_max = min(w_img, x + w + margin)
+        y_max = min(h_img, y + h + margin)
+
+        # 8. Esegui il crop
+        cropped_frame = frame[y_min:y_max, x_min:x_max]
+        cropped_mask = mask[y_min:y_max, x_min:x_max]
+
+        # 9. Applica lo sfondo nero
+        black_background = np.zeros_like(cropped_frame)
+        final_processed_hand = np.where(cropped_mask[:, :, None] == 255, cropped_frame, black_background)
+
+        return final_processed_hand
