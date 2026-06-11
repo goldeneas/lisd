@@ -2,14 +2,13 @@ import cv2, draw
 from cvlib.object_detection import YOLO
 
 class CocoScreen:
-
     def __init__(self):
         self.ver = "tiny"
 
     def find_object(self, webcam):
 
         # Importa il modello YOLO e le label del dataset COCO da file
-        if(self.ver=="tiny"):
+        if(self.ver == "tiny"):
             yolo = YOLO("screens/YOLOv4/yolov4-tiny.weights", 
                         "screens/YOLOv4/yolov4-tiny.cfg", 
                         "screens/YOLOv4/coco.names")

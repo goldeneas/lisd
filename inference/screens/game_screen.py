@@ -29,6 +29,8 @@ class GameScreen:
             if prediction == required_prediction:
                 self._curr_word += prediction
                 curr_word_len = len(self._curr_word)
+            else:
+                self.on_wrong_prediction(required_prediction, prediction)
 
         x_offset = 20
         for i in range(word_len):
@@ -58,6 +60,9 @@ class GameScreen:
 
     def on_win(self):
         pass
+
+    def on_wrong_prediction(self, expected_prediction, prediction):
+        print("Dovevi fare: " + expected_prediction)
 
 # Visualizzazione
 # https://colab.research.google.com/github/googlesamples/mediapipe/blob/main/examples/hand_landmarker/python/hand_landmarker.ipynb#scrollTo=s3E6NFV-00Qt&uniqifier=1
