@@ -29,7 +29,7 @@ target_word = None
 
 while webcam.is_started():
     frame = webcam.read_frame()
-    draw.write_text(frame, "Premi Invio per iniziare a giocare!", 100, 100)
+    draw.write_text(frame, "Premi Invio per iniziare a giocare!", (0, 255, 0), 100, 100)
 
     # Controllo tasti premuti da tastiera
     keyboard_input = cv2.waitKey(25)
@@ -39,9 +39,7 @@ while webcam.is_started():
         target_word = coco_screen.find_object(webcam)
 
     if target_word:
-        game_screen.set_target_word(target_word)
-        game_screen.start_game(webcam)
-
+        game_screen.start_game(webcam, target_word)
         target_word = None
 
     webcam.show(frame)

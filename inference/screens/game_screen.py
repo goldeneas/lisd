@@ -1,17 +1,43 @@
 import cv2
 import numpy as np
 import mediapipe as mp
+import draw
+
+LETTER_SPACING = 5
 
 class GameScreen:
     def __init__(self, hand_predictor):
         self._hand_predictor = hand_predictor
-        self._target_word = None
+        self._curr_word = ""
 
-    def start_game(self, webcam):
-        pass
+    def start_game(self, webcam, target_word):
+        self._curr_word = ""
 
-    def set_target_word(self, word):
-        self._target_word = word
+        word_len = len(target_word)
+        while True:
+            curr_word_len = len(self._curr_word)
+            if word_len == curr_word_len:
+                self.on_win()
+                break
+
+            frame = webcam.read_frame()
+            result = self._hand_predictor.predict(frame)
+
+            frame = self.draw_landmarks(frame, [result])
+
+            prediction = result.prediction()
+            required_prediction = target_word[curr_word_len]
+
+            if prediction == required_prediction:
+                self._curr_word += prediction
+                curr_word_len = len(self._curr_word)
+
+            for i in range (0, curr_word_len):
+                draw.write_text(frame, self._curr_word[i], (0, 255, 0), LETTER_SPACING * i, 0)
+            for i in range (curr_word_len, word_len):
+                draw.write_text(frame, target_word[i], (0, 0, 255), LETTER_SPACING * i, 0)
+
+            webcam.show(frame)
 
     def draw_landmarks(self, frame, prediction_results):
         curr_frame = np.copy(frame)
@@ -23,6 +49,9 @@ class GameScreen:
 
         rgb_frame = cv2.cvtColor(curr_frame, cv2.COLOR_BGR2RGB)
         return rgb_frame
+
+    def on_win(self):
+        pass
 
 # Visualizzazione
 # https://colab.research.google.com/github/googlesamples/mediapipe/blob/main/examples/hand_landmarker/python/hand_landmarker.ipynb#scrollTo=s3E6NFV-00Qt&uniqifier=1

@@ -11,5 +11,8 @@ class HandPredictionResult:
         return self._prediction
 
     def handedness(self):
-        return self
+        return self._handedness
+
+    def landmarks(self):
+        return self._landmarks
 
