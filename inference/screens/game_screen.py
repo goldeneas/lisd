@@ -3,8 +3,6 @@ import numpy as np
 import mediapipe as mp
 import draw
 
-LETTER_SPACING = 5
-
 class GameScreen:
     def __init__(self, hand_predictor):
         self._hand_predictor = hand_predictor
@@ -32,10 +30,18 @@ class GameScreen:
                 self._curr_word += prediction
                 curr_word_len = len(self._curr_word)
 
-            for i in range (0, curr_word_len):
-                draw.write_text(frame, self._curr_word[i], (0, 255, 0), LETTER_SPACING * i, 0)
-            for i in range (curr_word_len, word_len):
-                draw.write_text(frame, target_word[i], (0, 0, 255), LETTER_SPACING * i, 0)
+        x_offset = 20
+        for i in range(word_len):
+            if i < curr_word_len:
+                char_to_print = self._curr_word[i]
+                color = (0, 255, 0)
+            else:
+                char_to_print = target_word[i]
+                color = (0, 0, 255)
+
+            draw.write_text(frame, char_to_print, color, x_offset, 50)
+            (text_width, _), _ = cv2.getTextSize(char_to_print, font, font_scale, thickness)
+            x_offset += text_width
 
             webcam.show(frame)
 
