@@ -1,5 +1,9 @@
+import cv2
+import numpy as np
+import mediapipe as mp
+
 class GameScreen:
-    def __init__(hand_predictor):
+    def __init__(self, hand_predictor):
         self._hand_predictor = hand_predictor
         self._target_word = None
 

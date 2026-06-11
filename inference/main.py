@@ -4,10 +4,13 @@ from knn_hand_prediction import KNNHandPredictor
 
 is_webcam_flipped = True
 
+TM_MODEL_PATH = "ts_model/model.savedmodel" 
+TM_LABEL_PATH = "ts_model/labels.txt"
+
 webcam = WebcamStream(is_webcam_flipped)
 
 knn_predictor = KNNHandPredictor(is_webcam_flipped)
-tm_predictor = TMHandPredictor(is_webcam_flipped)
+tm_predictor = TMHandPredictor(TM_MODEL_PATH, TM_LABEL_PATH, is_webcam_flipped)
 hand_predictor = HandPredictor(tm_hand_predictor, knn_hand_predictor)
 
 webcam.start()
