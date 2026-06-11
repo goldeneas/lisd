@@ -1,4 +1,4 @@
-import cv2
+import cv2, draw
 from cvlib.object_detection import YOLO
 
 class CocoScreen:
@@ -22,6 +22,8 @@ class CocoScreen:
         while True:
             # Prende l'immagine dalla webcam
             img = webcam.read_frame()
+            draw.write_text(img, "Mostra un oggetto alla webcam", 100, 100)
+
                 
             # Object detection
             bbox, label, conf = yolo.detect_objects(img)
