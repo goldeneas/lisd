@@ -36,6 +36,7 @@ class GameScreen:
 
             if prediction != required_prediction:
                 self.on_wrong_prediction(required_prediction, prediction)
+                self._counter = 0
             elif self._counter >= self._confirm_counter:
                 self._curr_word += prediction
                 self._counter = 0
