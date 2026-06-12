@@ -1,4 +1,5 @@
 from prediction_result import HandPredictionResult
+import draw
 
 class HandPredictor:
     def __init__(self, tm_hand_predictor, knn_hand_predictor):
@@ -15,6 +16,9 @@ class HandPredictor:
 
         prediction = None
         knn_result = knn_results[0]
+
+        draw.write_text(frame, "Predizione TM: " + tm_result.prediction(), (0, 255, 0), 600, 450) 
+        draw.write_text(frame, "Predizione KNN: " + knn_result.prediction(), (0, 255, 0), 600, 500) 
 
         if tm_result.confidence() > 90:
             prediction = tm_result.prediction()

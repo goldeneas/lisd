@@ -21,7 +21,7 @@ class CocoScreen:
         while True:
             # Prende l'immagine dalla webcam
             img = webcam.read_frame()
-            draw.write_text(img, "Mostra un oggetto alla webcam", 100, 100)
+            draw.write_text(img, "Mostra un oggetto alla webcam", (0, 255, 0), 100, 100)
 
                 
             # Object detection

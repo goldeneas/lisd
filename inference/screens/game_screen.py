@@ -25,24 +25,12 @@ class GameScreen:
 
             self.draw_challenge_ui(frame, target_word)
 
-            if result is None:
-                webcam.show(frame)
-                continue
+            if result:
+                frame = self.draw_landmarks(frame, [result])
 
-            frame = self.draw_landmarks(frame, [result])
-
-            prediction = result.prediction()
-            required_prediction = target_word[curr_word_len]
-
-            if prediction != required_prediction:
-                self.on_wrong_prediction(required_prediction, prediction)
-                self._counter = 0
-            elif self._counter >= self._confirm_counter:
-                self._curr_word += prediction
-                self._counter = 0
-            else:
-                self._counter += 1
-                draw.write_text(frame, "Non muovere la mano!", (0, 127, 128), 200, 200)
+                prediction = result.prediction().lower()
+                if self.handle_prediction(prediction, target_word):
+                    draw.write_text(frame, "Non muovere la mano per confermare il segno!", (0, 127, 128), 200, 200)
 
             webcam.show(frame)
 
@@ -63,16 +51,34 @@ class GameScreen:
             char_width = draw.get_char_width(char_to_print)
             x_offset += char_width
 
+    def handle_prediction(self, prediction, target_word):
+        """
+           Ritorna True se la predizione è la lettera corretta della parola della sfida 
+           False se la predizione è di un'altra lettera
+        """
+        curr_word_len = len(self._curr_word)
+        required_prediction = target_word[curr_word_len]
+
+        if prediction != required_prediction:
+            self.on_wrong_prediction(required_prediction, prediction)
+            self._counter = 0
+        elif self._counter >= self._confirm_counter:
+            self._curr_word += prediction
+            self._counter = 0
+        else:
+            self._counter += 1
+            return True
+
+        return False
+
     def draw_landmarks(self, frame, prediction_results):
-        curr_frame = np.copy(frame)
-        curr_frame = cv2.cvtColor(curr_frame, cv2.COLOR_RGB2BGR)
+        curr_frame = frame.copy()
 
         for result in prediction_results:
             curr_frame = draw_hand_landmarks_on_image(curr_frame, result.handedness(),
                                                       result.landmarks())
 
-        rgb_frame = cv2.cvtColor(curr_frame, cv2.COLOR_BGR2RGB)
-        return rgb_frame
+        return curr_frame
 
     def on_win(self):
         pass
@@ -87,7 +93,7 @@ def draw_hand_landmarks_on_image(bgr_image, handedness, landmarks):
     mp_drawing = mp.tasks.vision.drawing_utils
     mp_drawing_styles = mp.tasks.vision.drawing_styles
 
-    MARGIN = 10  # pixels
+    MARGIN = 30  # pixels
     FONT_SIZE = 1
     FONT_THICKNESS = 1
     HANDEDNESS_TEXT_COLOR = (88, 205, 54)  # vibrant green

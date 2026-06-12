@@ -78,7 +78,7 @@ class KNNHandPredictor:
 
                 vector = normalize_array(np.array(vector).reshape(-1, 1))
                 vector = np.array(vector).reshape(1, -1)
-                curr_pred = self.predict_left(vector) if handedness == "Left" else self.predict_right(vector)
+                curr_pred = self.predict_alphabet(vector)
 
                 result = KNNHandPredictionResult(curr_pred, handedness, landmarks)
                 results.append(result)
@@ -89,11 +89,8 @@ class KNNHandPredictor:
         if self.mp_detector:
             self.mp_detector.close()
 
-    def predict_left(self, vector):
+    def predict_alphabet(self, vector):
         return self.alphabet_model.predict(vector)[0]
-
-    def predict_right(self, vector):
-        return self.digits_model.predict(vector)[0]
 
 def normalize_array(vec: np.ndarray) -> list:
     vec = np.asarray(vec, dtype=float).flatten()
