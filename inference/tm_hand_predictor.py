@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import tensorflow as tf
 from keras.models import load_model
+from tm_prediction_result import TMHandPredictionResult
 
 class TMHandPredictor:
     def __init__(self, model_path, labels_path, is_webcam_flipped=True):
@@ -16,6 +17,9 @@ class TMHandPredictor:
         self._model = None
         self._class_names = []
         self._is_started = False  # Flag di sicurezza
+        
+        # NUOVA VARIABILE: Memorizza l'ultimo frame ritagliato per il debug
+        self.last_processed_frame = None 
 
     def start(self):
         """
@@ -23,7 +27,7 @@ class TMHandPredictor:
         Da chiamare prima di usare predict().
         """
         if self._is_started:
-            return  # Evita di caricare il modello due volte se chiami start() per sbaglio
+            return  # Evita di caricare il modello due volte
 
         print("Caricamento modello Teachable Machine in corso...")
         self._model = load_model(self._model_path, compile=False)
@@ -38,19 +42,18 @@ class TMHandPredictor:
         """
         Elabora il frame e restituisce la predizione.
         """
-        # Controllo di sicurezza: se non hai chiamato start(), restituisce un risultato nullo
         if not self._is_started:
             print("ATTENZIONE: Devi chiamare start() prima di predict()!")
             return TMHandPredictionResult("Non avviato", 0.0)
 
-        # Se la webcam è flippata orizzontalmente (effetto specchio), 
-        # si potrebbe non voler flippare di nuovo la stessa per il modello TM.
-        # NOTA CORRETTA: Bisogna riassegnare il frame alla variabile!
         if self._is_webcam_flipped:
              frame = cv2.flip(frame, 1)
 
         # Passaggi 1 e 2: Crop ed eliminazione del background
         processed_frame = self._preprocess_hand(frame)
+        
+        # SALVIAMO IL FRAME RITAGLIATO PER IL DEBUG
+        self.last_processed_frame = processed_frame
 
         if processed_frame is None:
             return TMHandPredictionResult("Nessuna mano", 0.0)
@@ -61,7 +64,7 @@ class TMHandPredictor:
         image_array = (image_array / 127.5) - 1.0
 
         # Predizione
-        predictions = self._model.predict(image_array, verbose=0)
+        predictions = self._model(image_array, training=False).numpy()
         index = np.argmax(predictions)
         
         # Estrazione nome dinamica per classi > 9
@@ -74,34 +77,32 @@ class TMHandPredictor:
         """
         Isola la mano usando i colori HSV, esegue il crop e applica lo sfondo nero.
         """
-        # 1. Converti il frame in spazio colore HSV
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
 
-        # 2. Definisci il range del colore della pelle
+        # Range colore pelle
         lower_skin = np.array([0, 20, 70], dtype=np.uint8)
         upper_skin = np.array([20, 255, 255], dtype=np.uint8)
 
-        # 3. Crea e pulisci la maschera
+        # Maschera
         mask = cv2.inRange(hsv, lower_skin, upper_skin)
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
         mask = cv2.GaussianBlur(mask, (5, 5), 0)
 
-        # 4. Trova i contorni
+        # Contorni
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         if not contours:
             return None
 
-        # 5. Assumiamo che il contorno più grande sia la mano
+        # Contorno più grande
         max_contour = max(contours, key=cv2.contourArea)
 
-        # 6. Ignora i falsi positivi troppo piccoli
         if cv2.contourArea(max_contour) < 2000:
             return None
 
-        # 7. Calcola il Bounding Box e i margini
+        # Bounding Box e margini
         x, y, w, h = cv2.boundingRect(max_contour)
         margin = 20
         h_img, w_img, _ = frame.shape
@@ -110,12 +111,9 @@ class TMHandPredictor:
         x_max = min(w_img, x + w + margin)
         y_max = min(h_img, y + h + margin)
 
-        # 8. Esegui il crop
+        # Crop e sfondo nero
         cropped_frame = frame[y_min:y_max, x_min:x_max]
         cropped_mask = mask[y_min:y_max, x_min:x_max]
-
-        # 9. Applica lo sfondo nero
-        black_background = np.zeros_like(cropped_frame)
-        final_processed_hand = np.where(cropped_mask[:, :, None] == 255, cropped_frame, black_background)
+        final_processed_hand = cv2.bitwise_and(cropped_frame, cropped_frame, mask=cropped_mask)
 
         return final_processed_hand

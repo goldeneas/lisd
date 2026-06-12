@@ -6,16 +6,12 @@ from knn_hand_predictor import KNNHandPredictor
 from tm_hand_predictor import TMHandPredictor
 from hand_predictor import HandPredictor
 
-
 is_webcam_flipped = True
-
-TM_MODEL_PATH = "ts_model/model.savedmodel" 
-TM_LABEL_PATH = "ts_model/labels.txt"
 
 webcam = WebcamStream(is_webcam_flipped)
 
 knn_predictor = KNNHandPredictor(is_webcam_flipped)
-tm_predictor = TMHandPredictor(TM_MODEL_PATH, TM_LABEL_PATH, is_webcam_flipped)
+tm_predictor = TMHandPredictor(is_webcam_flipped=is_webcam_flipped)
 hand_predictor = HandPredictor(tm_predictor, knn_predictor)
 
 webcam.start()
@@ -34,7 +30,7 @@ while webcam.is_started():
     # Controllo tasti premuti da tastiera
     keyboard_input = cv2.waitKey(25)
 
-    # Se si preme il tasto 'invio' sulla tastiera, si interrompe la ObjectDetection
+    # Se si preme il tasto 'invio' sulla tastiera, si avvia la ObjectDetection
     if keyboard_input == 13:
         target_word = coco_screen.find_object(webcam)
 
