@@ -59,6 +59,9 @@ class GameScreen:
         curr_word_len = len(self._curr_word)
         required_prediction = target_word[curr_word_len]
 
+        if required_prediction == " ":
+            return True
+
         if prediction != required_prediction:
             self.on_wrong_prediction(required_prediction, prediction)
             self._counter = 0
