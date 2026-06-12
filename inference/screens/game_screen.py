@@ -7,6 +7,8 @@ class GameScreen:
     def __init__(self, hand_predictor):
         self._hand_predictor = hand_predictor
         self._curr_word = ""
+        self._confirm_counter = 20
+        self._counter = 0
 
     def start_game(self, webcam, target_word):
         self._curr_word = ""
@@ -26,11 +28,15 @@ class GameScreen:
             prediction = result.prediction()
             required_prediction = target_word[curr_word_len]
 
-            if prediction == required_prediction:
+            if prediction != required_prediction:
+                self.on_wrong_prediction(required_prediction, prediction)
+            elif self._counter >= self._confirm_counter:
                 self._curr_word += prediction
                 curr_word_len = len(self._curr_word)
+                self._counter = 0
             else:
-                self.on_wrong_prediction(required_prediction, prediction)
+                self._counter += 1
+                draw.write_text(frame, "Non muovere la mano!", (0, 127, 128), 200, 200)
 
         x_offset = 20
         for i in range(word_len):

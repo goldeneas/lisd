@@ -1,5 +1,5 @@
 import cv2, draw
-from cvlib.object_detection import YOLO
+from ultralytics import YOLO
 
 
 class CocoScreen:
@@ -8,19 +8,12 @@ class CocoScreen:
 
     def find_object(self, webcam):
 
-        # Importa il modello YOLO e le label del dataset COCO da file
+        # Carica il modello YOLO (Ultralytics)
+        # Se i file .pt non sono presenti, verranno scaricati automaticamente.
         if self.ver == "tiny":
-            yolo = YOLO(
-                "screens/YOLOv4/yolov4-tiny.weights",
-                "screens/YOLOv4/yolov4-tiny.cfg",
-                "screens/YOLOv4/coco.names",
-            )
+            model = YOLO("yolov8n.pt")
         else:
-            yolo = YOLO(
-                "screens/YOLOv4/yolov4.weights",
-                "screens/YOLOv4/yolov4.cfg",
-                "screens/YOLOv4/coco.names",
-            )
+            model = YOLO("yolov8s.pt")
 
         while True:
             # Prende l'immagine dalla webcam
@@ -28,20 +21,23 @@ class CocoScreen:
             draw.write_text(img, "Mostra un oggetto alla webcam", (0, 255, 0), 100, 100)
 
             # Object detection
-            bbox, label, conf = yolo.detect_objects(img)
-
+            results = model(img, verbose=False)
+            
             # Liste per il filtraggio degli oggetti rilevati
             filtered_bbox = []
             filtered_label = []
             filtered_conf = []
 
-            for b, l, c in zip(bbox, label, conf):
-                if (
-                    l not in ("person", "chair", "laptop")
-                ):  # Esclude il calcolo se l'oggetto è nelle categorie preselezionate nella tupla
-                    filtered_bbox.append(b)
-                    filtered_label.append(l)
-                    filtered_conf.append(c)
+            for result in results:
+                for box in result.boxes:
+                    l = model.names[int(box.cls)]
+                    c = float(box.conf)
+                    b = box.xyxy[0].tolist() # [x1, y1, x2, y2]
+
+                    if l not in ("person", "chair", "laptop"):
+                        filtered_bbox.append(b)
+                        filtered_label.append(l)
+                        filtered_conf.append(c)
 
             # Controllo tasti premuti da tastiera
             keyboard_input = cv2.waitKey(25)
@@ -50,15 +46,20 @@ class CocoScreen:
             if filtered_label:
                 indice_maxconf = filtered_conf.index(max(filtered_conf))
                 ret = filtered_label[indice_maxconf]
+                bbox = filtered_bbox[indice_maxconf]
+                conf = filtered_conf[indice_maxconf]
 
-                # Disegno riquadro intorno all'oggetto rilevato,
-                # vengono passate a YOLO delle liste contenenti il solo elemento con più confidenza
-                yolo.draw_bbox(
+                # Disegno riquadro intorno all'oggetto rilevato
+                x1, y1, x2, y2 = map(int, bbox)
+                cv2.rectangle(img, (x1, y1), (x2, y2), (0, 255, 0), 2)
+                cv2.putText(
                     img,
-                    [filtered_bbox[indice_maxconf]],
-                    [filtered_label[indice_maxconf]],
-                    [filtered_conf[indice_maxconf]],
-                    write_conf=True,
+                    f"{ret} {conf:.2f}",
+                    (x1, y1 - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.5,
+                    (0, 255, 0),
+                    2,
                 )
 
                 # Show dell'immagine per 3 secondi
