@@ -3,36 +3,45 @@ import numpy as np
 import tensorflow as tf
 from keras.models import load_model
 from tm_prediction_result import TMHandPredictionResult
+import os
 
 class TMHandPredictor:
-    def __init__(self, model_path, labels_path, is_webcam_flipped=True):
+    # ==========================================
+    # COSTANTI DI CLASSE (Percorsi Assoluti Dinamici)
+    # ==========================================
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    
+    # IMPORTANTE: Se il file si chiama diversamente, modificalo qui sotto
+    # (es. "model.h5" invece di "keras_model.h5")
+    MODEL_PATH = os.path.join(BASE_DIR, "tm_model", "keras_model.h5")
+    LABELS_PATH = os.path.join(BASE_DIR, "tm_model", "labels.txt")
+
+    def __init__(self, is_webcam_flipped=True):
         """
-        Inizializza l'oggetto salvando i percorsi e le configurazioni, 
+        Inizializza l'oggetto usando le costanti interne per i percorsi, 
         MA non carica ancora il modello pesante in memoria.
         """
-        self._model_path = model_path
-        self._labels_path = labels_path
         self._is_webcam_flipped = is_webcam_flipped
         
         self._model = None
         self._class_names = []
         self._is_started = False  # Flag di sicurezza
         
-        # NUOVA VARIABILE: Memorizza l'ultimo frame ritagliato per il debug
+        # Memorizza l'ultimo frame ritagliato per eventuali debug
         self.last_processed_frame = None 
 
     def start(self):
         """
         Carica effettivamente il modello Keras/TensorFlow e le labels in memoria.
-        Da chiamare prima di usare predict().
         """
         if self._is_started:
-            return  # Evita di caricare il modello due volte
+            return  
 
         print("Caricamento modello Teachable Machine in corso...")
-        self._model = load_model(self._model_path, compile=False)
+        # Usa le costanti di classe (self.MODEL_PATH)
+        self._model = load_model(self.MODEL_PATH, compile=False)
         
-        with open(self._labels_path, "r") as f:
+        with open(self.LABELS_PATH, "r") as f:
             self._class_names = f.readlines()
             
         self._is_started = True
@@ -52,7 +61,7 @@ class TMHandPredictor:
         # Passaggi 1 e 2: Crop ed eliminazione del background
         processed_frame = self._preprocess_hand(frame)
         
-        # SALVIAMO IL FRAME RITAGLIATO PER IL DEBUG
+        # SALVIAMO IL FRAME RITAGLIATO
         self.last_processed_frame = processed_frame
 
         if processed_frame is None:

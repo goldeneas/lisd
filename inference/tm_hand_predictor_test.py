@@ -13,9 +13,8 @@ print("========================================")
 # ==========================================
 print("\n[STEP 1] Caricamento Modello Teachable Machine...")
 try:
-    PATH_MODELLO = "tm_model/model.savedmodel"
-    PATH_LABEL = "tm_model/labels.txt"
-    tm_predictor = TMHandPredictor(PATH_MODELLO, PATH_LABEL, is_webcam_flipped=False)
+    # I percorsi ora sono gestiti internamente dalla classe TMHandPredictor
+    tm_predictor = TMHandPredictor(is_webcam_flipped=False)
     tm_predictor.start()
     print(" -> [OK] Modello caricato senza errori.")
 except Exception as e:
@@ -63,7 +62,7 @@ print("----------------------------------------")
 frame_count = 0
 error_streak = 0
 
-# ECCO LA MODIFICA: Ora la minimappa è ATTIVA di default
+# La minimappa Picture-in-Picture è ATTIVA di default
 mostra_debug = True  
 
 while True:
