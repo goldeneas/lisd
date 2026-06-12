@@ -5,6 +5,8 @@ from keras.models import load_model
 from tm_prediction_result import TMHandPredictionResult
 import os
 
+from tm_prediction_result import TMHandPredictionResult
+
 class TMHandPredictor:
     # ==========================================
     # COSTANTI DI CLASSE (Percorsi Assoluti Dinamici)

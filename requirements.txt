@@ -1,5 +1,0 @@
-mediapipe
-opencv-python
-scikit-learn
-numpy
-matplotlib

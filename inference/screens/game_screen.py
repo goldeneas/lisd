@@ -23,6 +23,12 @@ class GameScreen:
             frame = webcam.read_frame()
             result = self._hand_predictor.predict(frame)
 
+            self.draw_challenge_ui(frame, target_word)
+
+            if result is None:
+                webcam.show(frame)
+                continue
+
             frame = self.draw_landmarks(frame, [result])
 
             prediction = result.prediction()
@@ -32,11 +38,16 @@ class GameScreen:
                 self.on_wrong_prediction(required_prediction, prediction)
             elif self._counter >= self._confirm_counter:
                 self._curr_word += prediction
-                curr_word_len = len(self._curr_word)
                 self._counter = 0
             else:
                 self._counter += 1
                 draw.write_text(frame, "Non muovere la mano!", (0, 127, 128), 200, 200)
+
+            webcam.show(frame)
+
+    def draw_challenge_ui(self, frame, target_word):
+        word_len = len(target_word)
+        curr_word_len = len(self._curr_word)
 
         x_offset = 20
         for i in range(word_len):
@@ -48,10 +59,8 @@ class GameScreen:
                 color = (0, 0, 255)
 
             draw.write_text(frame, char_to_print, color, x_offset, 50)
-            (text_width, _), _ = cv2.getTextSize(char_to_print, font, font_scale, thickness)
-            x_offset += text_width
-
-            webcam.show(frame)
+            char_width = draw.get_char_width(char_to_print)
+            x_offset += char_width
 
     def draw_landmarks(self, frame, prediction_results):
         curr_frame = np.copy(frame)
@@ -68,7 +77,7 @@ class GameScreen:
         pass
 
     def on_wrong_prediction(self, expected_prediction, prediction):
-        print("Dovevi fare: " + expected_prediction)
+        pass
 
 # Visualizzazione
 # https://colab.research.google.com/github/googlesamples/mediapipe/blob/main/examples/hand_landmarker/python/hand_landmarker.ipynb#scrollTo=s3E6NFV-00Qt&uniqifier=1

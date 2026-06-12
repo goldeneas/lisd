@@ -11,7 +11,7 @@ is_webcam_flipped = True
 webcam = WebcamStream(is_webcam_flipped)
 
 knn_predictor = KNNHandPredictor(is_webcam_flipped)
-tm_predictor = TMHandPredictor(is_webcam_flipped=is_webcam_flipped)
+tm_predictor = TMHandPredictor(is_webcam_flipped)
 hand_predictor = HandPredictor(tm_predictor, knn_predictor)
 
 webcam.start()
@@ -28,7 +28,7 @@ while webcam.is_started():
     draw.write_text(frame, "Premi Invio per iniziare a giocare!", (0, 255, 0), 100, 100)
 
     # Controllo tasti premuti da tastiera
-    keyboard_input = cv2.waitKey(25)
+    keyboard_input = cv2.waitKey(10)
 
     # Se si preme il tasto 'invio' sulla tastiera, si avvia la ObjectDetection
     if keyboard_input == 13:

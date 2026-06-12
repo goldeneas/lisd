@@ -23,8 +23,11 @@ class KNNHandPredictor:
         self.mp_detector = None
 
     def start(self):
+        # retrain if needed
+        # self.digits_model = pickle.load(open("digits_knn.pkl", "rb"))
+
         self.alphabet_model = pickle.load(open("alphabet_knn.pkl", "rb"))
-        self.digits_model = pickle.load(open("digits_knn.pkl", "rb"))
+        self.digits_model = None
 
         def result_callback(
             result: HandLandmarkerResult, image: mp.Image, timestamp_ms: int
