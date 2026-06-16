@@ -11,7 +11,7 @@ is_webcam_flipped = True
 webcam = WebcamStream(is_webcam_flipped)
 
 knn_predictor = KNNHandPredictor(is_webcam_flipped)
-tm_predictor = TMHandPredictor(is_webcam_flipped)
+tm_predictor = TMHandPredictor()
 hand_predictor = HandPredictor(tm_predictor, knn_predictor)
 
 webcam.start()

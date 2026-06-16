@@ -18,12 +18,11 @@ class TMHandPredictor:
     MODEL_PATH = os.path.join(BASE_DIR, "tm_model", "keras_model.h5")
     LABELS_PATH = os.path.join(BASE_DIR, "tm_model", "labels.txt")
 
-    def __init__(self, is_webcam_flipped=True):
+    def __init__(self):
         """
         Inizializza l'oggetto usando le costanti interne per i percorsi, 
         MA non carica ancora il modello pesante in memoria.
         """
-        self._is_webcam_flipped = is_webcam_flipped
         
         self._model = None
         self._class_names = []
@@ -57,9 +56,6 @@ class TMHandPredictor:
             print("ATTENZIONE: Devi chiamare start() prima di predict()!")
             return TMHandPredictionResult("Non avviato", 0.0)
 
-        if self._is_webcam_flipped:
-             frame = cv2.flip(frame, 1)
-
         # Passaggi 1 e 2: Crop ed eliminazione del background
         processed_frame = self._preprocess_hand(frame)
         
@@ -71,6 +67,7 @@ class TMHandPredictor:
 
         # Passaggio 3: Preparazione per TM
         resized_img = cv2.resize(processed_frame, (224, 224), interpolation=cv2.INTER_AREA)
+        cv2.imshow("asda", resized_img)
         image_array = np.asarray(resized_img, dtype=np.float32).reshape(1, 224, 224, 3)
         image_array = (image_array / 127.5) - 1.0
 
