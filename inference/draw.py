@@ -30,6 +30,7 @@ def write_text(image, text, color=COLOR_TEXT, pos_x=20, pos_y=50, font_scale=0.8
             thickness,
             cv2.LINE_AA,
         )
+
     cv2.putText(
         image,
         text,
@@ -43,8 +44,8 @@ def write_text(image, text, color=COLOR_TEXT, pos_x=20, pos_y=50, font_scale=0.8
 
 def draw_centered_text(image, text, y_pos, color=COLOR_TEXT, font_scale=1, thickness=2):
     """Scrive testo centrato orizzontalmente."""
-    height, width = image.shape[:2]
-    (text_width, text_height), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_DUPLEX, font_scale, thickness)
+    _, width = image.shape[:2]
+    (text_width, _), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_DUPLEX, font_scale, thickness)
     x_pos = (width - text_width) // 2
     write_text(image, text, color, x_pos, y_pos, font_scale, thickness)
 
@@ -75,6 +76,6 @@ def get_char_width(char, font_scale=0.8, thickness=2):
 
 def draw_header(image, title):
     """Disegna una testata elegante."""
-    height, width = image.shape[:2]
+    _, width = image.shape[:2]
     draw_panel(image, (0, 0), (width, 70), color=COLOR_PRIMARY, alpha=0.8)
     draw_centered_text(image, title, 45, color=COLOR_WHITE, font_scale=1.2, thickness=2)
