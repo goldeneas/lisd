@@ -1,4 +1,4 @@
-import re
+import sys
 
 import cv2
 import numpy as np
@@ -27,7 +27,7 @@ class GameScreen:
             frame = webcam.read_frame()
             result = self._hand_predictor.predict(frame)
 
-            self.draw_ui(frame, target_word, webcam)
+            self.draw_ui(frame, target_word)
 
             if result:
                 frame = self.draw_landmarks(frame, [result])
@@ -40,7 +40,11 @@ class GameScreen:
 
             webcam.show(frame)
 
-    def draw_ui(self, frame, target_word, webcam):
+            key = cv2.waitKey(25)
+            if key == ord('q'):
+                sys.exit()
+
+    def draw_ui(self, frame, target_word):
         height, width = frame.shape[:2]
         
         # Header con parola target
@@ -132,7 +136,6 @@ class GameScreen:
         return curr_frame
 
     def on_win(self, webcam):
-        # Semplice schermata di vittoria
         for i in range(40): # Circa 1 secondo a 25fps
             frame = webcam.read_frame()
             height, width = frame.shape[:2]

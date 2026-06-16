@@ -1,4 +1,5 @@
 import cv2, draw
+import sys
 from cvlib.object_detection import YOLO
 
 class CocoScreen:
@@ -68,6 +69,8 @@ class CocoScreen:
             # Se si preme il tasto 'esc' sulla tastiera, si interrompe la ObjectDetection
             if keyboard_input == 27:
                 return None
+            elif keyboard_input == ord('q'):
+                sys.exit()
             
             # Show dell'immagine
             webcam.show(img)

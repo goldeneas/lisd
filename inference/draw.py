@@ -42,7 +42,7 @@ def write_text(image, text, color=COLOR_TEXT, pos_x=20, pos_y=50, font_scale=0.8
         cv2.LINE_AA,
     )
 
-def draw_centered_text(image, text, y_pos, color=COLOR_TEXT, font_scale=1, thickness=2):
+def draw_centered_text(image, text, y_pos, color=COLOR_TEXT, font_scale=1.0, thickness=2):
     """Scrive testo centrato orizzontalmente."""
     _, width = image.shape[:2]
     (text_width, _), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_DUPLEX, font_scale, thickness)

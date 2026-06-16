@@ -23,10 +23,6 @@ class WebcamStream:
     def show(self, frame):
         cv2.imshow(self._window_name, frame)
 
-        key = cv2.waitKey(25)
-        if key == ord("q"):
-            sys.exit()
-
     def shape(self):
         _, _, width, height = cv2.getWindowImageRect(self._window_name)
         return width, height
