@@ -67,7 +67,6 @@ class TMHandPredictor:
 
         # Passaggio 3: Preparazione per TM
         resized_img = cv2.resize(processed_frame, (224, 224), interpolation=cv2.INTER_AREA)
-        cv2.imshow("asda", resized_img)
         image_array = np.asarray(resized_img, dtype=np.float32).reshape(1, 224, 224, 3)
         image_array = (image_array / 127.5) - 1.0
 
