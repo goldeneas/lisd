@@ -27,7 +27,7 @@ class GameScreen:
             frame = webcam.read_frame()
             result = self._hand_predictor.predict(frame)
 
-            self.draw_ui(frame, target_word)
+            self.draw_ui(frame, target_word, webcam)
 
             if result:
                 frame = self.draw_landmarks(frame, [result])
@@ -38,11 +38,12 @@ class GameScreen:
 
             webcam.show(frame)
 
-    def draw_ui(self, frame, target_word):
+    def draw_ui(self, frame, target_word, webcam):
         word_len = len(target_word)
         curr_word_len = len(self._curr_word)
 
         x_offset = 20
+
         for i in range(word_len):
             if i < curr_word_len:
                 char_to_print = self._curr_word[i]
@@ -62,10 +63,13 @@ class GameScreen:
             if img is None:
                 return
 
-            x_pos = 50
-            y_pos = 50
-            height, width, _ = img.shape
-            frame[y_pos:y_pos + height, x_pos:x_pos + width] = img
+            w_width, _ = webcam.shape()
+            i_height, i_width, _ = img.shape
+
+            x_pos = w_width - i_width - 20
+            y_pos = 20
+
+            frame[y_pos:y_pos + i_height, x_pos:x_pos + i_width] = img
 
     def handle_prediction(self, prediction, target_word):
         """
@@ -76,6 +80,7 @@ class GameScreen:
         required_prediction = target_word[curr_word_len]
 
         if required_prediction == " ":
+            self._curr_word += " "
             return True
 
         if prediction not in self._counter_map:

@@ -17,8 +17,10 @@ class HandPredictor:
         prediction = None
         knn_result = knn_results[0]
 
-        draw.write_text(frame, "Predizione TM: " + tm_result.prediction(), (0, 255, 0), 600, 450) 
-        draw.write_text(frame, "Predizione KNN: " + knn_result.prediction(), (0, 255, 0), 600, 500) 
+        height, _, _ = frame.shape
+
+        draw.write_text(frame, "Predizione TM: " + tm_result.prediction(), (0, 255, 0), 10, height - 50) 
+        draw.write_text(frame, "Predizione KNN: " + knn_result.prediction(), (0, 255, 0), 10, height - 20) 
 
         if tm_result.confidence() > 99:
             prediction = tm_result.prediction()

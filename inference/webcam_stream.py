@@ -1,13 +1,11 @@
 import cv2
 import sys
-import draw
-import mediapipe as mp
-import numpy as np
 
 class WebcamStream:
     def __init__(self, flip_frame):
         self._flipped = flip_frame
         self._started = True
+        self._window_name = "Webcam"
 
     def start(self):
         self.cap = cv2.VideoCapture(0)
@@ -23,11 +21,15 @@ class WebcamStream:
         return frame
 
     def show(self, frame):
-        cv2.imshow("Webcam", frame)
+        cv2.imshow(self._window_name, frame)
 
         key = cv2.waitKey(25)
         if key == ord("q"):
             sys.exit()
+
+    def shape(self):
+        _, _, width, height = cv2.getWindowImageRect(self._window_name)
+        return width, height
 
     def is_flipped(self):
         return self._flipped
