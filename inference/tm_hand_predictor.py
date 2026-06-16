@@ -127,6 +127,4 @@ class TMHandPredictor:
         cropped_mask = mask[y_min:y_max, x_min:x_max]
         final_processed_hand = cv2.bitwise_and(cropped_frame, cropped_frame, mask=cropped_mask)
 
-        cv2.imshow("dadwa", final_processed_hand)
-
         return final_processed_hand
