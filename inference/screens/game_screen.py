@@ -1,3 +1,5 @@
+import re
+
 import cv2
 import numpy as np
 import mediapipe as mp
@@ -8,7 +10,9 @@ class GameScreen:
         self._hand_predictor = hand_predictor
         self._curr_word = ""
         self._confirm_counter = 20
-        self._counter = 0
+        self._error_counter = 30
+        self._counter_map = {}
+        self._show_sign_image = False
 
     def start_game(self, webcam, target_word):
         self._curr_word = ""
@@ -23,7 +27,7 @@ class GameScreen:
             frame = webcam.read_frame()
             result = self._hand_predictor.predict(frame)
 
-            self.draw_challenge_ui(frame, target_word)
+            self.draw_ui(frame, target_word)
 
             if result:
                 frame = self.draw_landmarks(frame, [result])
@@ -34,7 +38,7 @@ class GameScreen:
 
             webcam.show(frame)
 
-    def draw_challenge_ui(self, frame, target_word):
+    def draw_ui(self, frame, target_word):
         word_len = len(target_word)
         curr_word_len = len(self._curr_word)
 
@@ -51,6 +55,18 @@ class GameScreen:
             char_width = draw.get_char_width(char_to_print)
             x_offset += char_width
 
+        if self._show_sign_image:
+            required_prediction = target_word[curr_word_len]
+
+            img = draw.load_solution_image(required_prediction)
+            if img is None:
+                return
+
+            x_pos = 50
+            y_pos = 50
+            height, width, _ = img.shape
+            frame[y_pos:y_pos + height, x_pos:x_pos + width] = img
+
     def handle_prediction(self, prediction, target_word):
         """
            Ritorna True se la predizione è la lettera corretta della parola della sfida 
@@ -62,17 +78,23 @@ class GameScreen:
         if required_prediction == " ":
             return True
 
-        if prediction != required_prediction:
-            self.on_wrong_prediction(required_prediction, prediction)
-            self._counter = 0
-        elif self._counter >= self._confirm_counter:
-            self._curr_word += prediction
-            self._counter = 0
-        else:
-            self._counter += 1
-            return True
+        if prediction not in self._counter_map:
+            self._counter_map[prediction] = 0
 
-        return False
+        self._counter_map[prediction] += 1
+
+        is_correct_prediction = prediction == required_prediction
+        is_over_error_treshold = self._counter_map[prediction] > self._error_counter
+        is_over_confirm_treshold = self._counter_map[prediction] >= self._confirm_counter
+
+        if not is_correct_prediction and is_over_error_treshold:
+            self._show_sign_image = True
+        elif is_correct_prediction and is_over_confirm_treshold:
+            self._curr_word += prediction
+            self._counter_map.clear()
+            self._show_sign_image = False
+
+        return is_correct_prediction
 
     def draw_landmarks(self, frame, prediction_results):
         curr_frame = frame.copy()
@@ -84,9 +106,6 @@ class GameScreen:
         return curr_frame
 
     def on_win(self):
-        pass
-
-    def on_wrong_prediction(self, expected_prediction, prediction):
         pass
 
 # Visualizzazione
