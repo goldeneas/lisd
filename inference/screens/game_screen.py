@@ -21,7 +21,7 @@ class GameScreen:
         while True:
             curr_word_len = len(self._curr_word)
             if word_len == curr_word_len:
-                self.on_win()
+                self.on_win(webcam)
                 break
 
             frame = webcam.read_frame()
@@ -34,42 +34,60 @@ class GameScreen:
 
                 prediction = result.prediction().lower()
                 if self.handle_prediction(prediction, target_word):
-                    draw.write_text(frame, "Non muovere la mano per confermare il segno!", (0, 127, 128), 200, 200)
+                    height, width = frame.shape[:2]
+                    draw.draw_panel(frame, (width // 2 - 250, 80), (width // 2 + 250, 130), color=draw.COLOR_SUCCESS, alpha=0.5)
+                    draw.draw_centered_text(frame, "Mantieni la posizione per confermare!", 115, color=draw.COLOR_WHITE, font_scale=0.7)
 
             webcam.show(frame)
 
     def draw_ui(self, frame, target_word, webcam):
+        height, width = frame.shape[:2]
+        
+        # Header con parola target
+        draw.draw_header(frame, f"Componi la parola: {target_word.upper()}")
+
+        # Area per la parola corrente in basso
         word_len = len(target_word)
         curr_word_len = len(self._curr_word)
-
-        x_offset = 20
+        
+        # Sfondo per le lettere
+        draw.draw_panel(frame, (0, height - 100), (width, height), color=draw.COLOR_BLACK, alpha=0.7)
+        
+        total_width = sum([draw.get_char_width(c, font_scale=1.2, thickness=3) + 15 for c in target_word])
+        x_offset = (width - total_width) // 2
+        y_pos = height - 40
 
         for i in range(word_len):
+            char_to_print = target_word[i]
             if i < curr_word_len:
+                color = draw.COLOR_SUCCESS
                 char_to_print = self._curr_word[i]
-                color = (0, 255, 0)
+            elif i == curr_word_len:
+                color = draw.COLOR_PRIMARY
+                # Effetto lampeggiante semplice
+                if int(cv2.getTickCount() / cv2.getTickFrequency() * 2) % 2 == 0:
+                     draw.draw_panel(frame, (x_offset - 5, y_pos - 40), (x_offset + draw.get_char_width(char_to_print, 1.2, 3) + 5, y_pos + 10), color=draw.COLOR_WHITE, alpha=0.3)
             else:
-                char_to_print = target_word[i]
-                color = (0, 0, 255)
+                color = (150, 150, 150) # Grigio
 
-            draw.write_text(frame, char_to_print, color, x_offset, 50)
-            char_width = draw.get_char_width(char_to_print)
-            x_offset += char_width
+            draw.write_text(frame, char_to_print.upper(), color, x_offset, y_pos, font_scale=1.2, thickness=3)
+            x_offset += draw.get_char_width(char_to_print, 1.2, 3) + 15
 
         if self._show_sign_image:
             required_prediction = target_word[curr_word_len]
 
             img = draw.load_solution_image(required_prediction)
-            if img is None:
-                return
-
-            w_width, _ = webcam.shape()
-            i_height, i_width, _ = img.shape
-
-            x_pos = w_width - i_width - 20
-            y_pos = 20
-
-            frame[y_pos:y_pos + i_height, x_pos:x_pos + i_width] = img
+            if img is not None:
+                i_height, i_width, _ = img.shape
+                
+                # Pannello per l'aiuto
+                x_pos = width - i_width - 30
+                y_pos_img = 100
+                
+                draw.draw_panel(frame, (x_pos - 10, y_pos_img - 10), (width - 10, y_pos_img + i_height + 40), color=draw.COLOR_BLACK, alpha=0.8)
+                draw.write_text(frame, "Suggerimento:", draw.COLOR_PRIMARY, x_pos, y_pos_img + i_height + 25, font_scale=0.6)
+                
+                frame[y_pos_img:y_pos_img + i_height, x_pos:x_pos + i_width] = img
 
     def handle_prediction(self, prediction, target_word):
         """
@@ -110,8 +128,18 @@ class GameScreen:
 
         return curr_frame
 
-    def on_win(self):
-        pass
+    def on_win(self, webcam):
+        # Semplice schermata di vittoria
+        for i in range(40): # Circa 1 secondo a 25fps
+            frame = webcam.read_frame()
+            height, width = frame.shape[:2]
+            
+            draw.draw_panel(frame, (0, 0), (width, height), color=draw.COLOR_SUCCESS, alpha=0.4)
+            draw.draw_centered_text(frame, "COMPLIMENTI!", height // 2 - 20, color=draw.COLOR_WHITE, font_scale=2, thickness=4)
+            draw.draw_centered_text(frame, "Hai completato la parola!", height // 2 + 50, color=draw.COLOR_WHITE, font_scale=1, thickness=2)
+            
+            webcam.show(frame)
+            cv2.waitKey(25)
 
 # Visualizzazione
 # https://colab.research.google.com/github/googlesamples/mediapipe/blob/main/examples/hand_landmarker/python/hand_landmarker.ipynb#scrollTo=s3E6NFV-00Qt&uniqifier=1

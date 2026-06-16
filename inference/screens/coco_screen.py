@@ -21,9 +21,12 @@ class CocoScreen:
         while True:
             # Prende l'immagine dalla webcam
             img = webcam.read_frame()
-            draw.write_text(img, "Mostra un oggetto alla webcam", (0, 255, 0), 100, 100)
+            height, width = img.shape[:2]
 
-                
+            draw.draw_header(img, "Scansione Oggetto")
+            draw.draw_panel(img, (20, height - 70), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
+            draw.draw_centered_text(img, "Mostra un oggetto per iniziare la sfida!", height - 40, color=draw.COLOR_WHITE, font_scale=0.7)
+
             # Object detection
             bbox, label, conf = yolo.detect_objects(img)
 
@@ -47,12 +50,15 @@ class CocoScreen:
                 indice_maxconf = filtered_conf.index(max(filtered_conf))
                 ret = filtered_label[indice_maxconf]
 
-                # Disegno riquadro intorno all'oggetto rilevato,
-                # vengono passate a YOLO delle liste contenenti il solo elemento con più confidenza
+                # Disegno riquadro intorno all'oggetto rilevato
                 yolo.draw_bbox(img, [filtered_bbox[indice_maxconf]], 
                                [filtered_label[indice_maxconf]], 
                                [filtered_conf[indice_maxconf]], write_conf=True)
                 
+                # Feedback visivo rilevamento
+                draw.draw_panel(img, (0, height // 2 - 50), (width, height // 2 + 50), color=draw.COLOR_SUCCESS, alpha=0.7)
+                draw.draw_centered_text(img, f"OGGETTO RILEVATO: {ret.upper()}", height // 2 + 15, color=draw.COLOR_WHITE, font_scale=1.2, thickness=3)
+
                 # Show dell'immagine per 3 secondi
                 webcam.show(img)
                 cv2.waitKey(3000)
