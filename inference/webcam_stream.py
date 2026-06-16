@@ -1,16 +1,14 @@
 import cv2
 import sys
-from config_manager import config
 
 class WebcamStream:
-    def __init__(self, flip_frame=None):
-        self._flipped = flip_frame if flip_frame is not None else config.get('webcam.flipped', True)
-        self._device_id = config.get('webcam.device_id', 0)
+    def __init__(self, flip_frame):
+        self._flipped = flip_frame
         self._started = True
         self._window_name = "Webcam"
 
     def start(self):
-        self.cap = cv2.VideoCapture(self._device_id)
+        self.cap = cv2.VideoCapture(0)
 
     def read_frame(self):
         ret, frame = self.cap.read()

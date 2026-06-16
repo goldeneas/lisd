@@ -1,6 +1,5 @@
 import cv2, draw
 from cvlib.object_detection import YOLO
-from config_manager import config
 
 class CocoScreen:
     def __init__(self):
@@ -10,9 +9,9 @@ class CocoScreen:
 
         # Importa il modello YOLO e le label del dataset COCO da file
         if(self.ver == "tiny"):
-            yolo = YOLO(config.get('models.yolo_tiny_weights', 'yolo_models/tiny/yolov4-tiny.weights'), 
-                        config.get('models.yolo_tiny_cfg', 'yolo_models/tiny/yolov4-tiny.cfg'), 
-                        config.get('models.yolo_tiny_names', 'yolo_models/tiny/coco.names'))
+            yolo = YOLO("yolo_models/tiny/yolov4-tiny.weights", 
+                        "yolo_models/tiny/yolov4-tiny.cfg", 
+                        "yolo_models/tiny/coco.names")
         else:
             yolo = YOLO("yolo_models/normal/yolov4.weights", 
                         "yolo_models/normal/yolov4.cfg", 
