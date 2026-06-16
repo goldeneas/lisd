@@ -14,7 +14,7 @@ print("========================================")
 print("\n[STEP 1] Caricamento Modello Teachable Machine...")
 try:
     # I percorsi ora sono gestiti internamente dalla classe TMHandPredictor
-    tm_predictor = TMHandPredictor(is_webcam_flipped=False)
+    tm_predictor = TMHandPredictor()
     tm_predictor.start()
     print(" -> [OK] Modello caricato senza errori.")
 except Exception as e:
