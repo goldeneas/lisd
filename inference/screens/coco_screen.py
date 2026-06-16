@@ -49,7 +49,7 @@ class CocoScreen:
             if filtered_label:
                 indice_maxconf = filtered_conf.index(max(filtered_conf))
                 ret = filtered_label[indice_maxconf]
-
+                
                 # Disegno riquadro intorno all'oggetto rilevato
                 yolo.draw_bbox(img, [filtered_bbox[indice_maxconf]], 
                                [filtered_label[indice_maxconf]], 

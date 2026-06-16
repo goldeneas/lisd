@@ -53,15 +53,18 @@ class GameScreen:
         # Sfondo per le lettere
         draw.draw_panel(frame, (0, height - 100), (width, height), color=draw.COLOR_BLACK, alpha=0.7)
         
-        total_width = sum([draw.get_char_width(c, font_scale=1.2, thickness=3) + 15 for c in target_word])
+        # Calcolo larghezza totale usando le versioni UPPERCASE per precisione
+        spacing = 10
+        total_width = sum([draw.get_char_width(c.upper(), 1.2, 3) for c in target_word]) + (spacing * (word_len - 1))
         x_offset = (width - total_width) // 2
         y_pos = height - 40
 
         for i in range(word_len):
-            char_to_print = target_word[i]
+            char_raw = target_word[i]
+            char_to_print = char_raw.upper()
+            
             if i < curr_word_len:
                 color = draw.COLOR_SUCCESS
-                char_to_print = self._curr_word[i]
             elif i == curr_word_len:
                 color = draw.COLOR_PRIMARY
                 # Effetto lampeggiante semplice
@@ -70,8 +73,8 @@ class GameScreen:
             else:
                 color = (150, 150, 150) # Grigio
 
-            draw.write_text(frame, char_to_print.upper(), color, x_offset, y_pos, font_scale=1.2, thickness=3)
-            x_offset += draw.get_char_width(char_to_print, 1.2, 3) + 15
+            draw.write_text(frame, char_to_print, color, x_offset, y_pos, font_scale=1.2, thickness=3)
+            x_offset += draw.get_char_width(char_to_print, 1.2, 3) + spacing
 
         if self._show_sign_image:
             required_prediction = target_word[curr_word_len]
@@ -85,7 +88,7 @@ class GameScreen:
                 y_pos_img = 100
                 
                 draw.draw_panel(frame, (x_pos - 10, y_pos_img - 10), (width - 10, y_pos_img + i_height + 40), color=draw.COLOR_BLACK, alpha=0.8)
-                draw.write_text(frame, "Suggerimento:", draw.COLOR_PRIMARY, x_pos, y_pos_img + i_height + 25, font_scale=0.6)
+                draw.write_text(frame, "Suggerimento", draw.COLOR_PRIMARY, x_pos, y_pos_img + i_height + 25, font_scale=0.6)
                 
                 frame[y_pos_img:y_pos_img + i_height, x_pos:x_pos + i_width] = img
 
