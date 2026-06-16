@@ -6,6 +6,7 @@ import time
 import pickle
 from mediapipe.tasks.python import vision
 from mediapipe.tasks.python.vision.hand_landmarker import HandLandmarkerResult
+from config_manager import config
 
 from knn_prediction_result import KNNHandPredictionResult
 
@@ -16,9 +17,9 @@ VisionRunningMode = mp.tasks.vision.RunningMode
 
 
 class KNNHandPredictor:
-    def __init__(self, is_frame_flipped):
+    def __init__(self, is_frame_flipped=None):
         self.is_started = False
-        self.is_frame_flipped = is_frame_flipped
+        self.is_frame_flipped = is_frame_flipped if is_frame_flipped is not None else config.get('webcam.flipped', True)
         self.vision_result = None
         self.mp_detector = None
 
@@ -26,7 +27,8 @@ class KNNHandPredictor:
         # retrain if needed
         # self.digits_model = pickle.load(open("digits_knn.pkl", "rb"))
 
-        self.alphabet_model = pickle.load(open("alphabet_knn.pkl", "rb"))
+        alphabet_path = config.get('models.alphabet_knn', 'alphabet_knn.pkl')
+        self.alphabet_model = pickle.load(open(alphabet_path, "rb"))
         self.digits_model = None
 
         def result_callback(
@@ -43,8 +45,9 @@ class KNNHandPredictor:
 
             self.vision_result = result
 
+        landmarker_path = config.get('models.hand_landmarker', 'hand_landmarker.task')
         options = HandLandmarkerOptions(
-            base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
+            base_options=BaseOptions(model_asset_path=landmarker_path),
             result_callback=result_callback,
             num_hands=1,
             running_mode=VisionRunningMode.LIVE_STREAM,

@@ -4,13 +4,14 @@ import cv2
 import numpy as np
 import mediapipe as mp
 import draw
+from config_manager import config
 
 class GameScreen:
     def __init__(self, hand_predictor):
         self._hand_predictor = hand_predictor
         self._curr_word = ""
-        self._confirm_counter = 20
-        self._error_counter = 30
+        self._confirm_counter = config.get('game.confirm_threshold', 20)
+        self._error_counter = config.get('game.error_threshold', 30)
         self._counter_map = {}
         self._show_sign_image = False
 

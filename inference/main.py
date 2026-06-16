@@ -5,12 +5,11 @@ from screens.game_screen import GameScreen
 from knn_hand_predictor import KNNHandPredictor
 from tm_hand_predictor import TMHandPredictor
 from hand_predictor import HandPredictor
+from config_manager import config
 
-is_webcam_flipped = True
+webcam = WebcamStream()
 
-webcam = WebcamStream(is_webcam_flipped)
-
-knn_predictor = KNNHandPredictor(is_webcam_flipped)
+knn_predictor = KNNHandPredictor()
 tm_predictor = TMHandPredictor()
 hand_predictor = HandPredictor(tm_predictor, knn_predictor)
 

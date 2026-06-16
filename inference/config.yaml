@@ -1,0 +1,28 @@
+# LIS Training Tool - Configuration
+
+webcam:
+  device_id: 0
+  flipped: true
+
+models:
+  hand_landmarker: "hand_landmarker.task"
+  alphabet_knn: "alphabet_knn.pkl"
+  digits_knn: "digits_knn.pkl"
+  yolo_tiny_weights: "yolo_models/tiny/yolov4-tiny.weights"
+  yolo_tiny_cfg: "yolo_models/tiny/yolov4-tiny.cfg"
+  yolo_tiny_names: "yolo_models/tiny/coco.names"
+
+game:
+  confirm_threshold: 20
+  error_threshold: 30
+
+ui:
+  colors:
+    primary: [180, 40, 40]
+    success: [80, 175, 76]
+    error: [54, 54, 244]
+    white: [255, 255, 255]
+    black: [0, 0, 0]
+    text: [245, 245, 245]
+  font_scale: 0.8
+  thickness: 2
