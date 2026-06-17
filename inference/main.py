@@ -1,4 +1,5 @@
 import cv2, draw
+import sys
 from webcam_stream import WebcamStream
 from screens.coco_screen import CocoScreen
 from screens.game_screen import GameScreen
@@ -27,7 +28,7 @@ while webcam.is_started():
     frame = webcam.read_frame()
     
     # UI Migliorata
-    draw.draw_header(frame, "LIS Training Tool")
+    draw.draw_header(frame, "Sign Alphabet Training Tool")
     
     height, width = frame.shape[:2]
     draw.draw_panel(frame, (20, height - 80), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
@@ -39,6 +40,8 @@ while webcam.is_started():
     # Se si preme il tasto 'invio' sulla tastiera, si avvia la ObjectDetection
     if keyboard_input == 13:
         target_word = coco_screen.find_object(webcam)
+    elif keyboard_input == ord('q'):
+        sys.exit()
 
     if target_word:
         game_screen.start_game(webcam, target_word)
