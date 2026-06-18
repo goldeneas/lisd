@@ -9,6 +9,11 @@ class WebcamStream:
 
     def start(self):
         self.cap = cv2.VideoCapture(0)
+        target_width = 1920
+        target_height = 1080
+        
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, target_width)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, target_height)
 
     def read_frame(self):
         ret, frame = self.cap.read()

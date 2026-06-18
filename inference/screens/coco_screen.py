@@ -37,7 +37,7 @@ class CocoScreen:
             filtered_conf = []
 
             for b, l, c in zip(bbox, label, conf):
-                if l not in ('person', 'chair', 'laptop'):  # Esclude il calcolo se l'oggetto è nelle categorie preselezionate nella tupla
+                if l not in ('person', 'chair', 'laptop', 'donut'):  # Esclude il calcolo se l'oggetto è nelle categorie preselezionate nella tupla
                     filtered_bbox.append(b)
                     filtered_label.append(l)
                     filtered_conf.append(c)
