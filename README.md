@@ -1,6 +1,5 @@
-# LIS Recognition System (LISD)
-
-Benvenuto in **LISD**! Questo progetto permette di riconoscere l'alfabeto dei segni usando la computer vision (MediaPipe) con un classificatore KNN ed un modello Keras addestrato con TeachableMachine.
+# Sign Alphabet Recognition System
+Questo progetto permette di riconoscere l'alfabeto dei segni usando la computer vision (MediaPipe) con un classificatore KNN ed un modello Keras addestrato con TeachableMachine.
 
 La repo è divisa in tre moduli principali che seguono il flusso di lavoro: **Acquisition** -> **Training** -> **Inference**.
 
