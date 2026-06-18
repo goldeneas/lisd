@@ -21,6 +21,8 @@ pip install -r requirements.txt
 
 ### 2. Demo 18/06/2026
 Per ripetere la demo del 18/06, segui questi passi:
+ATTENZIONE! E' necessario utilizzare python 3.11
+
    ```bash
    conda activate aia_env
    cd inference
