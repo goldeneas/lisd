@@ -1,14 +1,19 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 import mysql.connector
-from inference.db.db_manager import DBManagerMySQL
+from db.db_manager import DBManagerMySQL
 
 # Model
 @dataclass
 class Category:
     name: str
     totalSubcategories: int
-    totalWords: int
+    totalWords: int 
+    supercategory: str | None
+
+@dataclass
+class Hierarchy:
+    subcategory: str
     supercategory: str | None
 
 
@@ -30,7 +35,9 @@ class CategoryDAO(ABC):
     def insert(self, name: str, supercategory: str | None) -> None:
         pass
 
-    # Le operazioni di update non sono contemplate
+    @abstractmethod
+    def update_supercategory(self, name: str, newSupercategory: str | None) -> None:
+        pass
 
     @abstractmethod
     def delete(self, name: str) -> None:
@@ -47,9 +54,9 @@ class CategoryDAOMySQL(CategoryDAO):
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute(""" 
-                    SELECT *
-                    FROM category
-                    WHERE name = %s
+                    SELECT category.*, hierarchy.supercategory
+                    FROM category JOIN hierarchy ON category.name = hierarchy.subcategory
+                    WHERE category.name = %s
                 """, (name,))
                 
                 row = cursor.fetchone()
@@ -67,8 +74,8 @@ class CategoryDAOMySQL(CategoryDAO):
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute("""
-                    SELECT *
-                    FROM category
+                    SELECT category.*, hierarchy.supercategory
+                    FROM category JOIN hierarchy ON category.name = hierarchy.subcategory
                 """)
 
                 result: list[Category] = []
@@ -108,8 +115,9 @@ class CategoryDAOMySQL(CategoryDAO):
                         UNION ALL
 
                         SELECT c.name, c.totalWords
-                        FROM category c
-                        INNER JOIN rs ON c.supercategory = rs.name
+                        FROM category c 
+                        JOIN hierarchy h ON c.name = h.subcategory
+                        JOIN rs ON h.supercategory = rs.name
                     ) 
                     SELECT COALESCE(SUM(totalWords),0) AS total FROM rs
                 """, (name, ))
@@ -126,12 +134,30 @@ class CategoryDAOMySQL(CategoryDAO):
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute(""" 
-                    INSERT INTO category (name, supercategory)
+                    INSERT INTO category (name)
+                    VALUES (%s)
+                """, (name, ))
+                cursor.execute("""
+                    INSERT INTO hierarchy (subcategory, supercategory)
                     VALUES (%s, %s)
                 """, (name, supercategory))
 
             conn.commit()
 
+    
+    def update_supercategory(self, name: str, newSupercategory: str | None) -> None:
+        if not name:
+            return
+
+        with DBManagerMySQL.getConnection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE hierarchy
+                    SET supercategory = %s
+                    WHERE subcategory = %s
+                """, (newSupercategory, name))
+
+            conn.commit()
 
     def delete(self, name: str) -> None:
         if not name:
@@ -139,10 +165,7 @@ class CategoryDAOMySQL(CategoryDAO):
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
-                cursor.execute("""
-                    DELETE FROM category
-                    WHERE name = %s 
-                """, (name,))
+                cursor.callproc('deleteCategory', [name])
 
             conn.commit()   
         

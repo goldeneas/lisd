@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 import mysql.connector
-from inference.db.db_manager import DBManagerMySQL
+from db_manager import DBManagerMySQL
 
 # Model
 @dataclass
@@ -28,7 +28,9 @@ class WordDAO(ABC):
     def insert(self, token: str, category: str) -> None:
         pass
 
-    # Le operazioni di update non sono contemplate
+    @abstractmethod
+    def update_category(self, token: str, category: str, newCategory: str) -> None:
+        pass
 
     @abstractmethod
     def delete(self, token: str, category: str) -> None:
@@ -105,6 +107,20 @@ class WordDAOMySQL(WordDAO):
                     INSERT INTO word (token, category)
                     VALUES (%s, %s)
                 """, (token, category))
+
+            conn.commit()
+
+    def update_category(self, token: str, category: str, newCategory: str) -> None:
+        if not token or not category:
+            return
+        
+        with DBManagerMySQL.getConnection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE word
+                    SET category = %s
+                    WHERE token = %s AND category = %s
+                """, (newCategory, token, category))
 
             conn.commit()
     
