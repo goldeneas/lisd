@@ -13,7 +13,40 @@ class DBManagerMySQL:
     
     @staticmethod
     def initDatabase() -> None:
+
+        print("[INFO] Avvio configurazione iniziale come root...")
         
+        # Connessione tramite Unix Socket per bypassare i blocchi di rete di Ubuntu.
+        # Questo equivale a digitare 'sudo mysql' nel terminale.
+        try:
+            root_conn = mysql.connector.connect(
+                unix_socket="/var/run/mysqld/mysqld.sock",
+                user="root",
+                password=""
+            )
+        except mysql.connector.Error as err:
+            print("\n[ERRORE CRITICO] Impossibile connettersi come root tramite Unix Socket.")
+            print("ASSICURATI di lanciare i test anteponendo 'sudo' al comando Python!")
+            raise err
+
+        # Esecuzione dei comandi di configurazione iniziale (quelli fatti prima da CLI)
+        with root_conn:
+            with root_conn.cursor() as cursor:
+                print("[INFO] Creazione database e utente 'www'...")
+                cursor.execute("CREATE DATABASE IF NOT EXISTS lisdDB;")
+                cursor.execute("CREATE USER IF NOT EXISTS 'www'@'localhost' IDENTIFIED BY 'www';")
+                cursor.execute("GRANT ALL PRIVILEGES ON lisdDB.* TO 'www'@'localhost';")
+                cursor.execute("ALTER USER 'www'@'localhost' IDENTIFIED WITH mysql_native_password BY 'www';")
+                cursor.execute("FLUSH PRIVILEGES;")
+                
+                print("[INFO] Sblocco dei permessi per la creazione di Trigger/Procedure...")
+                cursor.execute("SET GLOBAL log_bin_trust_function_creators = 1;")
+                
+            root_conn.commit()
+        print("[INFO] Configurazione ambiente root completata con successo.")
+
+        # Connessione standard con l'utente 'www' appena creato per generare la struttura
+        print("[INFO] Creazione delle tabelle e dei trigger nel database lisdDB...")
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
                 # Tabelle
@@ -165,4 +198,5 @@ class DBManagerMySQL:
                 """)
 
             conn.commit()
+        print("[SUCCESS] Database inizializzato e pronto per i test!")
         

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 import mysql.connector
-from db_manager import DBManagerMySQL
+from inference.db.src.db_manager import DBManagerMySQL
 
 # Model
 @dataclass

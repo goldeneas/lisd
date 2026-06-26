@@ -1,25 +1,17 @@
-import os
-import sys
-
-# 1. Trova la cartella principale 'lisd'
-main_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-
-# 2. Trova la cartella dei database 'inference/db'
-db_dir = os.path.join(main_dir, "inference", "db")
-
-# 3. Inietta entrambi i percorsi in cima alla lista di ricerca di Python
-for path in [main_dir, db_dir]:
-    if path not in sys.path:
-        sys.path.insert(0, path)
-
 from flask import Flask, request, jsonify
 from utility import print_category_tree
-from inference.db.db_manager import DBManagerMySQL
-from inference.db.word_dao import WordDAOMySQL
-from inference.db.category_dao import CategoryDAOMySQL
+from inference.db.src.db_manager import DBManagerMySQL
+from inference.db.src.word_dao import WordDAOMySQL
+from inference.db.src.category_dao import CategoryDAOMySQL
 
+# Crea il Database
+DBManagerMySQL.initDatabase()
 
 app = Flask(__name__)
+
+# Istanzia i DAO
+wordDao = WordDAOMySQL()
+categoryDao = CategoryDAOMySQL()
 
 @app.route('/webhook', methods=['POST'])
 def webhook():
@@ -33,10 +25,6 @@ def webhook():
 
     # Richiesta non riconosciuta dal server
     fulfillment_text = "Operazione non riconosciuta dal server."
-    
-    # Istanzia i DAO
-    wordDao = WordDAOMySQL()
-    categoryDao = CategoryDAOMySQL()
 
     # Intenti di gestione
     # # Intenti di gestione categorie
@@ -45,7 +33,7 @@ def webhook():
         name = parameters.get('name')
 
         # Funzione dao che esegue l'operazione nel db
-        # categoryDao.delete(name=name)
+        categoryDao.delete(name=name)
 
         fulfillment_text = f"Certo! La categoria '{name}' è stata eliminata."
     
@@ -54,13 +42,13 @@ def webhook():
     elif intent_name == 'category-showall':
         
         # Funzione dao che esegue l'operazione nel db
-        # res = categoryDao.select_all()
+        res = categoryDao.select_all()
 
         # Costruisce l'albero di categorie
-        # tree = print_category_tree(res)
+        tree = print_category_tree(res)
 
-        # fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{tree}" 
-        fulfillment_text = f"Certo! Eccoti tutte le categorie:\n"
+        fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{tree}" 
+        # Debug: fulfillment_text = f"Certo! Eccoti tutte le categorie:\n"
 
     # # # Insert
     elif intent_name == 'category-insert':
@@ -68,7 +56,7 @@ def webhook():
         supercategory = parameters.get('supercategory', None)
 
         # Funzione dao che esegue l'operazione nel db
-        # categoryDao.insert(name=name, supercategory=supercategory)
+        categoryDao.insert(name=name, supercategory=supercategory)
 
         fulfillment_text = f"Ok! Ho aggiunto la categoria '{name}' al di sotto della supercategoria '{supercategory}"
         
@@ -78,9 +66,10 @@ def webhook():
         name = parameters.get('name')
 
         # Funzione dao che esegue l'operazione nel db
-        # res = categoryDao.get_total_words_from_root(name=name)
+        res = categoryDao.get_total_words_from_root(name=name)
 
-        fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{name}' è = res"
+        fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{name}' è = '{res}'"    
+        # Debug: fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{name}' è = res"
         
 
     # # # Update
@@ -89,7 +78,7 @@ def webhook():
         newSupercategory = parameters.get('new_supercategory')
 
         # Funzione dao che esegue l'operazione nel db
-        # categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
+        categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
 
         fulfillment_text = f"Aggiornamento riuscito! Ho sostituito la vecchia supercategoria di '{name}' con '{newSupercategory}'"
 
@@ -101,7 +90,7 @@ def webhook():
         category = parameters.get('category')
 
         # Funzione dao che esegue l'operazione nel db
-        # wordDao.delete(token=token, category=category)
+        wordDao.delete(token=token, category=category)
 
         fulfillment_text = f"Ecco fatto! Ho eliminato '{token}' da '{category}'"
 
@@ -111,13 +100,13 @@ def webhook():
         category = parameters.get('category')
 
         # Funzione dao che esegue l'operazione nel db
-        # res = wordDao.select_all()
+        res = wordDao.select_all()
 
         # Estrae una lista di stringhe con i token e le unisce usando il ritorno a capo
-        # words = "\n".join([f"-- {word.token}" for word in res])
+        words = "\n".join([f"-- {word.token}" for word in res])
 
-        # fulfillment_text = f"Perfetto! Il totale parole della categoria '{category}' sono:\n{words}"
-        fulfillment_text = f"Perfetto! Il totale parole della categoria '{category}' sono:\n"
+        fulfillment_text = f"Perfetto! Il totale parole della categoria '{category}' sono:\n{words}"
+        # Debug: fulfillment_text = f"Perfetto! Il totale parole della categoria '{category}' sono:\n"
 
     # # # Insert
     elif intent_name == 'word-insert':
@@ -125,7 +114,7 @@ def webhook():
         category = parameters.get('category')
 
         # Funzione dao che esegue l'operazione nel db
-        # wordDao.insert(token=token, category=category)
+        wordDao.insert(token=token, category=category)
 
         fulfillment_text = f"Va bene. Ho inserito nella categoria '{category}' la parola '{token}'"
         
@@ -137,7 +126,7 @@ def webhook():
         newCategory = parameters.get('new_category')
 
         # Funzione dao che esegue l'operazione nel db
-        # wordDao.update_category(token=token, oldCategory=oldCategory, newCategory=newCategory)
+        wordDao.update_category(token=token, oldCategory=oldCategory, newCategory=newCategory)
 
         fulfillment_text = f"Ho fatto! La parola '{token}' della categoria '{oldCategory}' è stata spostata in '{newCategory}'"
         
@@ -170,5 +159,6 @@ def webhook():
 
 
 if __name__ == '__main__':    
-    app.run(port=5000, debug=True)
+
+    app.run(port=5000, debug=False)
     

@@ -1,18 +1,4 @@
-import os
-import sys
-
-# 1. Trova la cartella principale 'lisd'
-main_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-
-# 2. Trova la cartella dei database 'inference/db'
-db_dir = os.path.join(main_dir, "inference", "db")
-
-# 3. Inietta entrambi i percorsi in cima alla lista di ricerca di Python
-for path in [main_dir, db_dir]:
-    if path not in sys.path:
-        sys.path.insert(0, path)
-
-from inference.db.category_dao import Category
+from inference.db.src.category_dao import Category
 
 def print_category_tree(categories: list[Category]) -> str: 
     if not categories:
