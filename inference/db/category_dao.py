@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 import mysql.connector
-from db.db_manager import DBManagerMySQL
+from db_manager import DBManagerMySQL
 
 # Model
 @dataclass
@@ -20,34 +20,34 @@ class Hierarchy:
 # Data Access Object (DAO) Interface
 class CategoryDAO(ABC):
     @abstractmethod
-    def select_by_id(self, name: str) -> Category | None:
+    def select_by_id(name: str) -> Category | None:
         pass
 
     @abstractmethod
-    def select_all(self) -> list[Category]:
+    def select_all() -> list[Category]:
         pass
 
     @abstractmethod
-    def get_total_words_from_root(self, name: str) -> int:
+    def get_total_words_from_root(name: str) -> int:
         pass
 
     @abstractmethod
-    def insert(self, name: str, supercategory: str | None) -> None:
+    def insert(name: str, supercategory: str | None) -> None:
         pass
 
     @abstractmethod
-    def update_supercategory(self, name: str, newSupercategory: str | None) -> None:
+    def update_supercategory(name: str, newSupercategory: str | None) -> None:
         pass
 
     @abstractmethod
-    def delete(self, name: str) -> None:
+    def delete(name: str) -> None:
         pass
 
 
 # MySQL Concrete DAO
 class CategoryDAOMySQL(CategoryDAO):
 
-    def select_by_id(self, name: str) -> Category | None:
+    def select_by_id(name: str) -> Category | None:
         if not name:
             return None
 
@@ -69,7 +69,7 @@ class CategoryDAOMySQL(CategoryDAO):
                     )
                 return None
 
-    def select_all(self) -> list[Category]:
+    def select_all() -> list[Category]:
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -88,7 +88,7 @@ class CategoryDAOMySQL(CategoryDAO):
                     ))
                 return result
         
-    def get_total_words_from_root(self, name) -> int:
+    def get_total_words_from_root(name) -> int:
         if not name:
             return 0
 
@@ -127,7 +127,7 @@ class CategoryDAOMySQL(CategoryDAO):
                     return int(row["total"])
                 return 0
 
-    def insert(self, name: str, supercategory: str | None) -> None:
+    def insert(name: str, supercategory: str | None) -> None:
         if not name:
             return
         
@@ -145,7 +145,7 @@ class CategoryDAOMySQL(CategoryDAO):
             conn.commit()
 
     
-    def update_supercategory(self, name: str, newSupercategory: str | None) -> None:
+    def update_supercategory(name: str, newSupercategory: str | None) -> None:
         if not name:
             return
 
@@ -159,7 +159,7 @@ class CategoryDAOMySQL(CategoryDAO):
 
             conn.commit()
 
-    def delete(self, name: str) -> None:
+    def delete(name: str) -> None:
         if not name:
             return 
 
