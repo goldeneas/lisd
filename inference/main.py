@@ -1,6 +1,4 @@
-import cv2, draw
-import threading
-import sys
+import cv2, draw, threading, sys, mysql.connector, random
 from webcam_stream import WebcamStream
 from screens.coco_screen import CocoScreen
 from screens.game_screen import GameScreen
@@ -9,10 +7,9 @@ from tm_hand_predictor import TMHandPredictor
 from hand_predictor import HandPredictor
 from flask import Flask, request, jsonify
 from utility import print_category_tree
-from inference.db.src.db_manager import DBManagerMySQL
-from inference.db.src.word_dao import WordDAOMySQL
-from inference.db.src.category_dao import CategoryDAOMySQL
-import mysql.connector
+from db.src.db_manager import DBManagerMySQL
+from db.src.word_dao import WordDAOMySQL
+from db.src.category_dao import CategoryDAOMySQL
 
 # Crea il Database
 DBManagerMySQL.initDatabase()
@@ -61,7 +58,7 @@ def webhook():
         categoryDao.delete(name=name)
 
 
-        fulfillment_text = f"Certo! La categoria '{str(name).lower}' è stata eliminata."
+        fulfillment_text = f"Certo! La categoria '{str(name).lower()}' è stata eliminata."
     
 
     # # # Mostra l'intero albero di categorie
@@ -76,7 +73,7 @@ def webhook():
 
             fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{tree}" 
         else: # Se non ci sono categorie
-            fulfillment_text = f"A quanto pare è stata inserita alcuna categoria\n"
+            fulfillment_text = f"A quanto pare non è stata inserita alcuna categoria\n"
 
     # # # Insert
     elif intent_name == 'category-insert':
@@ -87,7 +84,7 @@ def webhook():
         categoryDao.insert(name=name, supercategory=supercategory)
 
         if supercategory:
-            fulfillment_text = f"Ok! Ho aggiunto la categoria '{str(name).lower()}' al di sotto della supercategoria '{str(supercategory).lower()}"
+            fulfillment_text = f"Ok! Ho aggiunto la categoria '{str(name).lower()}' al di sotto della supercategoria '{str(supercategory).lower()}'"
         else: # Se la supercategory è nulla
             fulfillment_text = f"Va bene! Ho inserito la nuova radice '{str(name).lower()}'"
 
@@ -114,12 +111,12 @@ def webhook():
             # Funzione dao che esegue l'operazione nel db
             categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
 
-            if supercategory:
+            if newSupercategory:
                 fulfillment_text = f"Aggiornamento riuscito! Ho sostituito la vecchia supercategoria di '{str(name).lower()}' con '{str(newSupercategory).lower()}'"
             else: # Se la categoria è diventata radice
                 fulfillment_text = f"Update concluso! Ora la categoria '{str(name).lower()}' è una radice"
         except mysql.connector.IntegrityError:
-            fulfillment_text = f"Ops! L'operazione non è pututa andare a termine in quanto '{str(supercategory).lower()}' non esiste"
+            fulfillment_text = f"Ops! L'operazione non è potuta andare a termine in quanto '{str(newSupercategory).lower()}' non esiste"
     
 
     # # Intenti di gestione parole
@@ -155,11 +152,13 @@ def webhook():
         category = parameters.get('category')
 
         # Funzione dao che esegue l'operazione nel db
-        wordDao.insert(token=token, category=category)
-
-        fulfillment_text = f"Va bene. Ho inserito nella categoria '{str(category).lower()}' la parola '{str(token).lower()}'"
+        try:
+            wordDao.insert(token=token, category=category)
+            fulfillment_text = f"Va bene. Ho inserito nella categoria '{str(category).lower()}' la parola '{str(token).lower()}'"
+        except mysql.connector.IntegrityError:
+            fulfillment_text = f"Ops! A quanto pare la categoria '{category}' non esiste"
         
-
+        
     # # # Update
     elif intent_name == 'word-update':
         token = parameters.get('token')
@@ -187,13 +186,15 @@ def webhook():
 
     # # # Modalità Random Word
     elif intent_name == 'play-rwg':
+        words = wordDao.select_all()
+        random_word = random.choice(words).token
+
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi esc per interromperlo"
             else:
-                # TODO
-                # stato_sistema["target_word"] = ...
+                stato_sistema["target_word"] = random_word
                 fulfillment_text = f"Eseguo il gioco in modalità rwg"
         
 
@@ -232,7 +233,7 @@ def ciclo_webcam():
         
         height, width = frame.shape[:2]
         draw.draw_panel(frame, (20, height - 80), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
-        draw.draw_centered_text(frame, "Scegli una modalità per iniziare a giocare!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
+        draw.draw_centered_text(frame, "Scegli una modalita' per iniziare a giocare!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
 
         webcam.show(frame)
 

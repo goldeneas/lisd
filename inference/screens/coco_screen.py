@@ -18,6 +18,8 @@ class CocoScreen:
                         "yolo_models/normal/yolov4.cfg", 
                         "yolo_models/normal/coco.names")
 
+        print("[INFO] YOLO initialized successfully.")
+
     def find_object(self, webcam):
         while True:
             # Prende l'immagine dalla webcam
