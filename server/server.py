@@ -3,6 +3,7 @@ from utility import print_category_tree
 from inference.db.src.db_manager import DBManagerMySQL
 from inference.db.src.word_dao import WordDAOMySQL
 from inference.db.src.category_dao import CategoryDAOMySQL
+import mysql.connector
 
 # Crea il Database
 DBManagerMySQL.initDatabase()
@@ -35,7 +36,8 @@ def webhook():
         # Funzione dao che esegue l'operazione nel db
         categoryDao.delete(name=name)
 
-        fulfillment_text = f"Certo! La categoria '{name}' è stata eliminata."
+
+        fulfillment_text = f"Certo! La categoria '{str(name).lower}' è stata eliminata."
     
 
     # # # Mostra l'intero albero di categorie
@@ -44,22 +46,27 @@ def webhook():
         # Funzione dao che esegue l'operazione nel db
         res = categoryDao.select_all()
 
-        # Costruisce l'albero di categorie
-        tree = print_category_tree(res)
+        if res:
+            # Costruisce l'albero di categorie
+            tree = print_category_tree(res)
 
-        fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{tree}" 
-        # Debug: fulfillment_text = f"Certo! Eccoti tutte le categorie:\n"
+            fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{tree}" 
+        else: # Se non ci sono categorie
+            fulfillment_text = f"A quanto pare è stata inserita alcuna categoria\n"
 
     # # # Insert
     elif intent_name == 'category-insert':
         name = parameters.get('name')
         supercategory = parameters.get('supercategory', None)
-
+        
         # Funzione dao che esegue l'operazione nel db
         categoryDao.insert(name=name, supercategory=supercategory)
 
-        fulfillment_text = f"Ok! Ho aggiunto la categoria '{name}' al di sotto della supercategoria '{supercategory}"
-        
+        if supercategory:
+            fulfillment_text = f"Ok! Ho aggiunto la categoria '{str(name).lower()}' al di sotto della supercategoria '{str(supercategory).lower()}"
+        else: # Se la supercategory è nulla
+            fulfillment_text = f"Va bene! Ho inserito la nuova radice '{str(name).lower()}'"
+
 
     # # # Mostra il numero di parole a partire da una certa radice
     elif intent_name == 'category-stats':
@@ -68,21 +75,29 @@ def webhook():
         # Funzione dao che esegue l'operazione nel db
         res = categoryDao.get_total_words_from_root(name=name)
 
-        fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{name}' è = '{res}'"    
-        # Debug: fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{name}' è = res"
-        
+        if res:
+            fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{str(name).lower()}' è = '{str(res).lower()}'"    
+        else: # Se non sono state inserite parole in quella cateogia
+            fulfillment_text = f"A quanto pare non ci sono parole in tutto l'albero di '{str(name).lower()}'"
+
 
     # # # Update
     elif intent_name == 'category-update':
         name = parameters.get('name')
-        newSupercategory = parameters.get('new_supercategory')
+        newSupercategory = parameters.get('new_supercategory', None)
 
-        # Funzione dao che esegue l'operazione nel db
-        categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
+        try:
+            # Funzione dao che esegue l'operazione nel db
+            categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
 
-        fulfillment_text = f"Aggiornamento riuscito! Ho sostituito la vecchia supercategoria di '{name}' con '{newSupercategory}'"
-
+            if supercategory:
+                fulfillment_text = f"Aggiornamento riuscito! Ho sostituito la vecchia supercategoria di '{str(name).lower()}' con '{str(newSupercategory).lower()}'"
+            else: # Se la categoria è diventata radice
+                fulfillment_text = f"Update concluso! Ora la categoria '{str(name).lower()}' è una radice"
+        except mysql.connector.IntegrityError:
+            fulfillment_text = f"Ops! L'operazione non è pututa andare a termine in quanto '{str(supercategory).lower()}' non esiste"
     
+
     # # Intenti di gestione parole
     # # # Delete
     elif intent_name == 'word-delete':
@@ -92,7 +107,7 @@ def webhook():
         # Funzione dao che esegue l'operazione nel db
         wordDao.delete(token=token, category=category)
 
-        fulfillment_text = f"Ecco fatto! Ho eliminato '{token}' da '{category}'"
+        fulfillment_text = f"Ecco fatto! Ho eliminato '{str(token).lower()}' da '{str(category).lower()}'"
 
 
     # # # Mostra tutte le parole contenute in una certa categoria
@@ -100,14 +115,16 @@ def webhook():
         category = parameters.get('category')
 
         # Funzione dao che esegue l'operazione nel db
-        res = wordDao.select_all()
+        res = wordDao.select_all_of_category(category=category)
 
-        # Estrae una lista di stringhe con i token e le unisce usando il ritorno a capo
-        words = "\n".join([f"-- {word.token}" for word in res])
+        if res:
+            # Estrae una lista di stringhe con i token e le unisce usando il ritorno a capo
+            words = "\n".join([f"-- {word.token}" for word in res])
 
-        fulfillment_text = f"Perfetto! Il totale parole della categoria '{category}' sono:\n{words}"
-        # Debug: fulfillment_text = f"Perfetto! Il totale parole della categoria '{category}' sono:\n"
-
+            fulfillment_text = f"Perfetto! Il totale parole della categoria '{str(category).lower()}' sono:\n{words}"
+        else: # 
+            fulfillment_text = f"A quanto pare non sono state inserite parole nella categoria '{str(category).lower()}'"
+        
     # # # Insert
     elif intent_name == 'word-insert':
         token = parameters.get('token')
@@ -116,7 +133,7 @@ def webhook():
         # Funzione dao che esegue l'operazione nel db
         wordDao.insert(token=token, category=category)
 
-        fulfillment_text = f"Va bene. Ho inserito nella categoria '{category}' la parola '{token}'"
+        fulfillment_text = f"Va bene. Ho inserito nella categoria '{str(category).lower()}' la parola '{str(token).lower()}'"
         
 
     # # # Update
@@ -125,11 +142,13 @@ def webhook():
         oldCategory = parameters.get('old_category')
         newCategory = parameters.get('new_category')
 
-        # Funzione dao che esegue l'operazione nel db
-        wordDao.update_category(token=token, oldCategory=oldCategory, newCategory=newCategory)
+        try:
+            # Funzione dao che esegue l'operazione nel db
+            wordDao.update_category(token=token, oldCategory=oldCategory, newCategory=newCategory)
 
-        fulfillment_text = f"Ho fatto! La parola '{token}' della categoria '{oldCategory}' è stata spostata in '{newCategory}'"
-        
+            fulfillment_text = f"Ho fatto! La parola '{str(token).lower()}' della categoria '{str(oldCategory).lower()}' è stata spostata in '{str(newCategory).lower()}'"
+        except mysql.connector.IntegrityError:
+            fulfillment_text = f"Ops! A quanto pare la categoria '{newCategory}' non esiste"
 
     # # # Modalità Object Recognition
     elif intent_name == 'play-org':

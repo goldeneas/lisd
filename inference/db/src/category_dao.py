@@ -20,36 +20,38 @@ class Hierarchy:
 # Data Access Object (DAO) Interface
 class CategoryDAO(ABC):
     @abstractmethod
-    def select_by_id(name: str) -> Category | None:
+    def select_by_id(self, name: str) -> Category | None:
         pass
 
     @abstractmethod
-    def select_all() -> list[Category]:
+    def select_all(self) -> list[Category]:
         pass
 
     @abstractmethod
-    def get_total_words_from_root(name: str) -> int:
+    def get_total_words_from_root(self, name: str) -> int:
         pass
 
     @abstractmethod
-    def insert(name: str, supercategory: str | None) -> None:
+    def insert(self, name: str, supercategory: str | None) -> None:
         pass
 
     @abstractmethod
-    def update_supercategory(name: str, newSupercategory: str | None) -> None:
+    def update_supercategory(self, name: str, newSupercategory: str | None) -> None:
         pass
 
     @abstractmethod
-    def delete(name: str) -> None:
+    def delete(self, name: str) -> None:
         pass
 
 
 # MySQL Concrete DAO
 class CategoryDAOMySQL(CategoryDAO):
 
-    def select_by_id(name: str) -> Category | None:
+    def select_by_id(self, name: str) -> Category | None:
         if not name:
             return None
+
+        name = name.lower()
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -69,7 +71,7 @@ class CategoryDAOMySQL(CategoryDAO):
                     )
                 return None
 
-    def select_all() -> list[Category]:
+    def select_all(self) -> list[Category]:
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -88,9 +90,11 @@ class CategoryDAOMySQL(CategoryDAO):
                     ))
                 return result
         
-    def get_total_words_from_root(name) -> int:
+    def get_total_words_from_root(self, name: str) -> int:
         if not name:
             return 0
+
+        name = name.lower()
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -127,10 +131,16 @@ class CategoryDAOMySQL(CategoryDAO):
                     return int(row["total"])
                 return 0
 
-    def insert(name: str, supercategory: str | None) -> None:
+    def insert(self, name: str, supercategory: str | None) -> None:
         if not name:
             return
-        
+
+        name = name.lower()
+        if supercategory:
+            supercategory = supercategory.lower()
+        else: # Previene crash se viene passata la stringa ""
+            supercategory = None
+
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute(""" 
@@ -145,9 +155,15 @@ class CategoryDAOMySQL(CategoryDAO):
             conn.commit()
 
     
-    def update_supercategory(name: str, newSupercategory: str | None) -> None:
+    def update_supercategory(self, name: str, newSupercategory: str | None) -> None:
         if not name:
             return
+
+        name = name.lower()
+        if newSupercategory:
+            newSupercategory = newSupercategory.lower()
+        else: # Previene crash se viene passata la stringa ""
+            newSupercategory = None
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
@@ -159,9 +175,11 @@ class CategoryDAOMySQL(CategoryDAO):
 
             conn.commit()
 
-    def delete(name: str) -> None:
+    def delete(self, name: str) -> None:
         if not name:
             return 
+        
+        name = name.lower()
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:

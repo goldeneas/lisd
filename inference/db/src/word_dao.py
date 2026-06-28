@@ -13,36 +13,39 @@ class Word:
 # Data Access Object (DAO) Interface
 class WordDAO(ABC):
     @abstractmethod
-    def select_by_id(token: str, category: str) -> Word | None:
+    def select_by_id(self, token: str, category: str) -> Word | None:
         pass
 
     @abstractmethod
-    def select_all() -> list[Word]:
+    def select_all(self) -> list[Word]:
         pass
 
     @abstractmethod
-    def select_all_of_category(category: str) -> list[Word]:
+    def select_all_of_category(self, category: str) -> list[Word]:
         pass
 
     @abstractmethod
-    def insert(token: str, category: str) -> None:
+    def insert(self, token: str, category: str) -> None:
         pass
 
     @abstractmethod
-    def update_category(token: str, oldCategory: str, newCategory: str) -> None:
+    def update_category(self, token: str, oldCategory: str, newCategory: str) -> None:
         pass
 
     @abstractmethod
-    def delete(token: str, category: str) -> None:
+    def delete(self, token: str, category: str) -> None:
         pass
 
 
 # MySQL Concrete DAO
 class WordDAOMySQL(WordDAO):
 
-    def select_by_id(token: str, category: str) -> Word | None:
+    def select_by_id(self, token: str, category: str) -> Word | None:
         if not token or not category:
             return None
+        
+        token = token.lower()
+        category = category.lower()
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -60,7 +63,7 @@ class WordDAOMySQL(WordDAO):
                     )
                 return None
 
-    def select_all() -> list[Word]:
+    def select_all(self) -> list[Word]:
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -77,10 +80,12 @@ class WordDAOMySQL(WordDAO):
                     ))
                 return result
         
-    def select_all_of_category(category) -> list[Word]:
+    def select_all_of_category(self, category) -> list[Word]:
         if not category:
             return []
         
+        category = category.lower()
+
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute("""
@@ -97,9 +102,12 @@ class WordDAOMySQL(WordDAO):
                     ))
                 return result
         
-    def insert(token: str, category: str) -> None:
+    def insert(self, token: str, category: str) -> None:
         if not token or not category:
             return
+        
+        token = token.lower()
+        category = category.lower()
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
@@ -110,9 +118,13 @@ class WordDAOMySQL(WordDAO):
 
             conn.commit()
 
-    def update_category(token: str, category: str, newCategory: str) -> None:
-        if not token or not category:
+    def update_category(self, token: str, oldCategory: str, newCategory: str) -> None:
+        if not token or not oldCategory or not newCategory:
             return
+        
+        token = token.lower()
+        oldCategory = oldCategory.lower()
+        newCategory = newCategory.lower()
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:
@@ -120,14 +132,17 @@ class WordDAOMySQL(WordDAO):
                     UPDATE word
                     SET category = %s
                     WHERE token = %s AND category = %s
-                """, (newCategory, token, category))
+                """, (newCategory, token, oldCategory))
 
             conn.commit()
     
 
-    def delete(token: str, category: str) -> None:
+    def delete(self, token: str, category: str) -> None:
         if not token or not category:
             return 
+        
+        token = token.lower()
+        category = category.lower()
         
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor() as cursor:

@@ -3,9 +3,12 @@ from inference.db.src.word_dao import WordDAOMySQL
 from inference.db.src.db_manager import DBManagerMySQL
 
 class WordDAOTest(unittest.TestCase):
+    dao : WordDAOMySQL
+    
     @classmethod
     def setUpClass(cls):
         DBManagerMySQL.initDatabase()
+        cls.dao = WordDAOMySQL()
 
     @classmethod
     def tearDownClass(cls):
@@ -35,16 +38,16 @@ class WordDAOTest(unittest.TestCase):
     # Test per il metodo select_by_id
 
     def test_select_by_id_parametri_nulli_o_vuoti_ritorna_none(self):
-        self.assertIsNone(WordDAOMySQL.select_by_id(None, "Categoria"))
-        self.assertIsNone(WordDAOMySQL.select_by_id("Token", None))
-        self.assertIsNone(WordDAOMySQL.select_by_id("", "Categoria"))
-        self.assertIsNone(WordDAOMySQL.select_by_id("Token", ""))
+        self.assertIsNone(self.dao.select_by_id(None, "Categoria"))
+        self.assertIsNone(self.dao.select_by_id("Token", None))
+        self.assertIsNone(self.dao.select_by_id("", "Categoria"))
+        self.assertIsNone(self.dao.select_by_id("Token", ""))
 
     def test_select_by_id_record_esistente_ritorna_word(self):
         self._inserisci_categoria_helper("Verbi")
-        WordDAOMySQL.insert("Andare", "Verbi")
+        self.dao.insert("Andare", "Verbi")
         
-        risultato = WordDAOMySQL.select_by_id("Andare", "Verbi")
+        risultato = self.dao.select_by_id("Andare", "Verbi")
         
         self.assertIsNotNone(risultato)
         self.assertEqual(risultato.token, "Andare")
@@ -53,31 +56,31 @@ class WordDAOTest(unittest.TestCase):
     def test_select_by_id_record_inesistente_ritorna_none(self):
         self._inserisci_categoria_helper("Aggettivi")
         
-        risultato = WordDAOMySQL.select_by_id("Bello", "Aggettivi")
+        risultato = self.dao.select_by_id("Bello", "Aggettivi")
         
         self.assertIsNone(risultato)
 
     # Test per il metodo select_all
 
     def test_select_all_db_vuoto_ritorna_lista_vuota(self):
-        risultato = WordDAOMySQL.select_all()
+        risultato = self.dao.select_all()
         
         self.assertEqual(len(risultato), 0)
 
     def test_select_all_db_popolato_ritorna_lista_completa(self):
         self._inserisci_categoria_helper("Nomi")
-        WordDAOMySQL.insert("Casa", "Nomi")
-        WordDAOMySQL.insert("Albero", "Nomi")
+        self.dao.insert("Casa", "Nomi")
+        self.dao.insert("Albero", "Nomi")
         
-        risultato = WordDAOMySQL.select_all()
+        risultato = self.dao.select_all()
         
         self.assertEqual(len(risultato), 2)
 
     # Test per il metodo select_all_of_category
 
     def test_select_all_of_category_parametro_nullo_o_vuoto_ritorna_lista_vuota(self):
-        risultato_none = WordDAOMySQL.select_all_of_category(None)
-        risultato_vuoto = WordDAOMySQL.select_all_of_category("")
+        risultato_none = self.dao.select_all_of_category(None)
+        risultato_vuoto = self.dao.select_all_of_category("")
         
         self.assertEqual(len(risultato_none), 0)
         self.assertEqual(len(risultato_vuoto), 0)
@@ -85,11 +88,11 @@ class WordDAOTest(unittest.TestCase):
     def test_select_all_of_category_categoria_con_word_ritorna_lista(self):
         self._inserisci_categoria_helper("Colori")
         self._inserisci_categoria_helper("Animali")
-        WordDAOMySQL.insert("Rosso", "Colori")
-        WordDAOMySQL.insert("Blu", "Colori")
-        WordDAOMySQL.insert("Cane", "Animali")
+        self.dao.insert("Rosso", "Colori")
+        self.dao.insert("Blu", "Colori")
+        self.dao.insert("Cane", "Animali")
         
-        risultato_colori = WordDAOMySQL.select_all_of_category("Colori")
+        risultato_colori = self.dao.select_all_of_category("Colori")
         
         self.assertEqual(len(risultato_colori), 2)
         self.assertEqual(risultato_colori[0].category, "Colori")
@@ -98,7 +101,7 @@ class WordDAOTest(unittest.TestCase):
     def test_select_all_of_category_categoria_senza_word_ritorna_lista_vuota(self):
         self._inserisci_categoria_helper("Mobili")
         
-        risultato = WordDAOMySQL.select_all_of_category("Mobili")
+        risultato = self.dao.select_all_of_category("Mobili")
         
         self.assertEqual(len(risultato), 0)
 
@@ -107,20 +110,20 @@ class WordDAOTest(unittest.TestCase):
     def test_insert_parametri_nulli_o_vuoti_nessun_inserimento_eseguito(self):
         self._inserisci_categoria_helper("Strumenti")
         
-        WordDAOMySQL.insert(None, "Strumenti")
-        WordDAOMySQL.insert("Chitarra", None)
-        WordDAOMySQL.insert("", "Strumenti")
-        WordDAOMySQL.insert("Chitarra", "")
+        self.dao.insert(None, "Strumenti")
+        self.dao.insert("Chitarra", None)
+        self.dao.insert("", "Strumenti")
+        self.dao.insert("Chitarra", "")
         
-        risultato = WordDAOMySQL.select_all()
+        risultato = self.dao.select_all()
         self.assertEqual(len(risultato), 0)
 
     def test_insert_valori_validi_inserisce_record_correttamente(self):
         self._inserisci_categoria_helper("Città")
         
-        WordDAOMySQL.insert("Roma", "Città")
+        self.dao.insert("Roma", "Città")
         
-        risultato = WordDAOMySQL.select_by_id("Roma", "Città")
+        risultato = self.dao.select_by_id("Roma", "Città")
         self.assertIsNotNone(risultato)
         self.assertEqual(risultato.token, "Roma")
 
@@ -129,26 +132,26 @@ class WordDAOTest(unittest.TestCase):
     def test_update_category_parametri_nulli_o_vuoti_nessuna_modifica(self):
         self._inserisci_categoria_helper("Sport")
         self._inserisci_categoria_helper("Hobby")
-        WordDAOMySQL.insert("Calcio", "Sport")
+        self.dao.insert("Calcio", "Sport")
         
-        WordDAOMySQL.update_category(None, "Sport", "Hobby")
-        WordDAOMySQL.update_category("Calcio", None, "Hobby")
-        WordDAOMySQL.update_category("", "Sport", "Hobby")
-        WordDAOMySQL.update_category("Calcio", "", "Hobby")
+        self.dao.update_category(None, "Sport", "Hobby")
+        self.dao.update_category("Calcio", None, "Hobby")
+        self.dao.update_category("", "Sport", "Hobby")
+        self.dao.update_category("Calcio", "", "Hobby")
         
-        invariato = WordDAOMySQL.select_by_id("Calcio", "Sport")
+        invariato = self.dao.select_by_id("Calcio", "Sport")
         self.assertIsNotNone(invariato)
         self.assertEqual(invariato.category, "Sport")
 
     def test_update_category_valori_validi_aggiorna_record_correttamente(self):
         self._inserisci_categoria_helper("Frutta")
         self._inserisci_categoria_helper("Cibo")
-        WordDAOMySQL.insert("Mela", "Frutta")
+        self.dao.insert("Mela", "Frutta")
         
-        WordDAOMySQL.update_category("Mela", "Frutta", "Cibo")
+        self.dao.update_category("Mela", "Frutta", "Cibo")
         
-        vecchio_record = WordDAOMySQL.select_by_id("Mela", "Frutta")
-        nuovo_record = WordDAOMySQL.select_by_id("Mela", "Cibo")
+        vecchio_record = self.dao.select_by_id("Mela", "Frutta")
+        nuovo_record = self.dao.select_by_id("Mela", "Cibo")
         
         self.assertIsNone(vecchio_record)
         self.assertIsNotNone(nuovo_record)
@@ -158,23 +161,23 @@ class WordDAOTest(unittest.TestCase):
 
     def test_delete_parametri_nulli_o_vuoti_nessuna_cancellazione(self):
         self._inserisci_categoria_helper("Pianeti")
-        WordDAOMySQL.insert("Marte", "Pianeti")
+        self.dao.insert("Marte", "Pianeti")
         
-        WordDAOMySQL.delete(None, "Pianeti")
-        WordDAOMySQL.delete("Marte", None)
-        WordDAOMySQL.delete("", "Pianeti")
-        WordDAOMySQL.delete("Marte", "")
+        self.dao.delete(None, "Pianeti")
+        self.dao.delete("Marte", None)
+        self.dao.delete("", "Pianeti")
+        self.dao.delete("Marte", "")
         
-        record = WordDAOMySQL.select_by_id("Marte", "Pianeti")
+        record = self.dao.select_by_id("Marte", "Pianeti")
         self.assertIsNotNone(record)
 
     def test_delete_valori_validi_rimuove_record_correttamente(self):
         self._inserisci_categoria_helper("Mestieri")
-        WordDAOMySQL.insert("Avvocato", "Mestieri")
+        self.dao.insert("Avvocato", "Mestieri")
         
-        WordDAOMySQL.delete("Avvocato", "Mestieri")
+        self.dao.delete("Avvocato", "Mestieri")
         
-        record = WordDAOMySQL.select_by_id("Avvocato", "Mestieri")
+        record = self.dao.select_by_id("Avvocato", "Mestieri")
         self.assertIsNone(record)
 
 if __name__ == '__main__':
