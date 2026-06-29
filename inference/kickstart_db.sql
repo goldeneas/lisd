@@ -16,9 +16,9 @@ INSERT INTO category (name) VALUES
 
 -- Albero 3: cibi
 ('cibi'),
-('frutti'), ('agrumi'), ('frutti_rossi'),
-('verdure'), ('ortaggi_a_foglia'), ('tuberi'),
-('bevande'), ('bevande_calde'), ('bevande_fredde');
+('frutti'), ('agrumi'), ('frutti rossi'),
+('verdure'), ('ortaggi a foglia'), ('tuberi'),
+('bevande'), ('bevande calde'), ('bevande fredde');
 
 -- 2. POPOLAMENTO GERARCHIA
 INSERT INTO hierarchy (subcategory, supercategory) VALUES 
@@ -45,13 +45,13 @@ INSERT INTO hierarchy (subcategory, supercategory) VALUES
 -- Gerarchia cibi
 ('frutti', 'cibi'),
 ('agrumi', 'frutti'),
-('frutti_rossi', 'frutti'),
+('frutti rossi', 'frutti'),
 ('verdure', 'cibi'),
-('ortaggi_a_foglia', 'verdure'),
+('ortaggi a foglia', 'verdure'),
 ('tuberi', 'verdure'),
 ('bevande', 'cibi'),
-('bevande_calde', 'bevande'),
-('bevande_fredde', 'bevande');
+('bevande calde', 'bevande'),
+('bevande fredde', 'bevande');
 
 -- 3. POPOLAMENTO PAROLE (129 Parole)
 INSERT INTO word (token, category) VALUES 
@@ -81,10 +81,10 @@ INSERT INTO word (token, category) VALUES
 ('nutrizione', 'cibi'), ('sapore', 'cibi'), ('gusto', 'cibi'), ('pasto', 'cibi'),
 ('seme', 'frutti'), ('polpa', 'frutti'), ('dolce', 'frutti'), ('frutteto', 'frutti'),
 ('limone', 'agrumi'), ('arancia', 'agrumi'), ('pompelmo', 'agrumi'), ('mandarino', 'agrumi'), ('cedro', 'agrumi'),
-('fragola', 'frutti_rossi'), ('lampone', 'frutti_rossi'), ('mirtillo', 'frutti_rossi'), ('mora', 'frutti_rossi'), ('ribes', 'frutti_rossi'),
+('fragola', 'frutti rossi'), ('lampone', 'frutti rossi'), ('mirtillo', 'frutti rossi'), ('mora', 'frutti rossi'), ('ribes', 'frutti rossi'),
 ('orto', 'verdure'), ('radice', 'verdure'), ('salute', 'verdure'), ('insalata', 'verdure'),
-('lattuga', 'ortaggi_a_foglia'), ('spinacio', 'ortaggi_a_foglia'), ('cavolo', 'ortaggi_a_foglia'), ('bietola', 'ortaggi_a_foglia'), ('cicoria', 'ortaggi_a_foglia'),
+('lattuga', 'ortaggi a foglia'), ('spinacio', 'ortaggi a foglia'), ('cavolo', 'ortaggi a foglia'), ('bietola', 'ortaggi a foglia'), ('cicoria', 'ortaggi a foglia'),
 ('patata', 'tuberi'), ('topinambur', 'tuberi'), ('manioca', 'tuberi'), ('igname', 'tuberi'), ('batata', 'tuberi'),
 ('liquido', 'bevande'), ('dissetante', 'bevande'), ('bicchiere', 'bevande'), ('sorso', 'bevande'),
-('caffe', 'bevande_calde'), ('the', 'bevande_calde'), ('tisana', 'bevande_calde'), ('cioccolata', 'bevande_calde'), ('camomilla', 'bevande_calde'),
-('cola', 'bevande_fredde'), ('aranciata', 'bevande_fredde'), ('limonata', 'bevande_fredde'), ('ghiaccio', 'bevande_fredde'), ('frappe', 'bevande_fredde');
+('caffe', 'bevande calde'), ('the', 'bevande calde'), ('tisana', 'bevande calde'), ('cioccolata', 'bevande calde'), ('camomilla', 'bevande calde'),
+('cola', 'bevande fredde'), ('aranciata', 'bevande fredde'), ('limonata', 'bevande fredde'), ('ghiaccio', 'bevande fredde'), ('frappe', 'bevande fredde');
