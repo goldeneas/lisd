@@ -173,34 +173,101 @@ def webhook():
         except mysql.connector.IntegrityError:
             fulfillment_text = f"Ops! A quanto pare la categoria '{newCategory}' non esiste"
 
+
+
+    # # # Modalità Gioco Principale
+    elif intent_name == 'Giocare':
+        with lock_stato:
+            # Controllo se il gioco è già in esecuzione
+            if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+            else:
+                # Recupera il percorso della sessione corrente
+                session_path = req.get('session')
+
+                # Struttura dei contesti di output
+                output_contexts = [
+                    {
+                        # Path assoluto richiesto da Google
+                        "name": f"{session_path}/contexts/Giocare",
+                        # lifespanCount indica per quanti scambi di battute il contesto rimarrà attivo
+                        "lifespanCount": 2
+                    },
+                    {
+                        "name": f"{session_path}/contexts/Giocare-followup",
+                        "lifespanCount": 2
+                    }
+                ]
+
+                return jsonify({
+                    "outputContexts": output_contexts
+                })
+
+
+
     # # # Modalità Object Recognition
     elif intent_name == 'play-org':
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi esc per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
             else:
                 stato_sistema["find_coco_object"] = True
                 fulfillment_text = f"Eseguo il gioco in modalità org"
-        
 
-    # # # Modalità Random Word
-    elif intent_name == 'play-rwg':
+
+
+    # # # Modalità Random Word - BY ALL (Modalità rwg 1)
+    elif intent_name == 'rwg-by-all':
         words = wordDao.select_all()
         random_word = random.choice(words).token
 
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi esc per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+            elif not random_word:
+                fulfillment_text = f"Il database è vuoto, inserisci qualche parola prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = random_word
                 fulfillment_text = f"Eseguo il gioco in modalità rwg"
+
+    
+    # # # Modalità Rnadom Word - BY CATEGORY (Modalità rwg 2)
+    elif intent_name == 'rwg-by-category':
+        category = str(parameters.get('category'))
+        words = wordDao.select_all_of_category(category=category)
+        random_word = random.choice(words).token
+        
+        with lock_stato:
+            # Controllo se il gioco è già in esecuzione
+            if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+            elif not random_word:
+                fulfillment_text = f"La categoria {category.lower()} non esite o non contiene parole, inserisci qualche parola prima di giocare in questa modalità"
+            else:
+                stato_sistema["target_word"] = random_word
+                fulfillment_text = f"Eseguo il gioco in modalità rwg"
+
+    
+    # # # Modalità Rnadom Word - BY ID (Modalità rwg 3)
+    elif intent_name == 'rwg-by-id':
+        category = str(parameters.get('category'))
+        token = str(parameters.get('token'))
+        word = wordDao.select_by_id(token=token, category=category)
+        
+        with lock_stato:
+            # Controllo se il gioco è già in esecuzione
+            if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+            elif not word:
+                fulfillment_text = f"La parola {token.lower()} non esite, inseriscila prima di giocare in questa modalità"
+            else:
+                stato_sistema["target_word"] = word.token
+                fulfillment_text = f"Eseguo il gioco in modalità rwg"
         
 
-    # Nota: DialogFlow segue la regola "Fulfillment vince sempre" 
-    # Per questo motivo anche se vi sono impostate delle text response direttamente
-    # da DialogFlow, ciò che verrà mostrato sarà il Fulfillment text
+    # JSON di risposta finale
     return jsonify({
         "fulfillmentText": fulfillment_text
     })
@@ -233,7 +300,7 @@ def ciclo_webcam():
         
         height, width = frame.shape[:2]
         draw.draw_panel(frame, (20, height - 80), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
-        draw.draw_centered_text(frame, "Scegli una modalita' per iniziare a giocare!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
+        draw.draw_centered_text(frame, "Scegli se iniziare a Giocare o Gestire il database!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
 
         webcam.show(frame)
 
