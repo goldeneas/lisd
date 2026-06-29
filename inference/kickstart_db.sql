@@ -3,88 +3,88 @@ USE lisdDB;
 
 -- 1. POPOLAMENTO CATEGORIE (28 Categorie)
 INSERT INTO category (name) VALUES 
--- Albero 1: Animale
-('Animale'),
-('Mammifero'), ('Cane'), ('Gatto'), ('Cavallo'),
-('Uccello'), ('Rapace'), ('Passeriforme'),
-('Rettile'), ('Serpente'), ('Lucertola'),
+-- Albero 1: animali
+('animali'),
+('mammiferi'), ('cani'), ('gatti'), ('cavalli'),
+('uccelli'), ('rapaci'), ('passeriformi'),
+('rettili'), ('serpenti'), ('lucertole'),
 
--- Albero 2: Tecnologia
-('Tecnologia'),
-('Informatica'), ('Hardware'), ('Software'),
-('Elettronica'), ('Smartphone'), ('Televisore'),
+-- Albero 2: tecnologie
+('tecnologie'),
+('informatiche'), ('hardware'), ('software'),
+('elettroniche'), ('smartphone'), ('televisori'),
 
--- Albero 3: Cibo
-('Cibo'),
-('Frutta'), ('Agrume'), ('Frutto_Rosso'),
-('Verdura'), ('Ortaggio_a_Foglia'), ('Tubero'),
-('Bevanda'), ('Bevanda_Calda'), ('Bevanda_Fredda');
+-- Albero 3: cibi
+('cibi'),
+('frutti'), ('agrumi'), ('frutti_rossi'),
+('verdure'), ('ortaggi_a_foglia'), ('tuberi'),
+('bevande'), ('bevande_calde'), ('bevande_fredde');
 
 -- 2. POPOLAMENTO GERARCHIA
 INSERT INTO hierarchy (subcategory, supercategory) VALUES 
--- Gerarchia Animale
-('Mammifero', 'Animale'),
-('Cane', 'Mammifero'),
-('Gatto', 'Mammifero'),
-('Cavallo', 'Mammifero'),
-('Uccello', 'Animale'),
-('Rapace', 'Uccello'),
-('Passeriforme', 'Uccello'),
-('Rettile', 'Animale'),
-('Serpente', 'Rettile'),
-('Lucertola', 'Rettile'),
+-- Gerarchia animali
+('mammiferi', 'animali'),
+('cani', 'mammiferi'),
+('gatti', 'mammiferi'),
+('cavalli', 'mammiferi'),
+('uccelli', 'animali'),
+('rapaci', 'uccelli'),
+('passeriformi', 'uccelli'),
+('rettili', 'animali'),
+('serpenti', 'rettili'),
+('lucertole', 'rettili'),
 
--- Gerarchia Tecnologia
-('Informatica', 'Tecnologia'),
-('Hardware', 'Informatica'),
-('Software', 'Informatica'),
-('Elettronica', 'Tecnologia'),
-('Smartphone', 'Elettronica'),
-('Televisore', 'Elettronica'),
+-- Gerarchia tecnologie
+('informatiche', 'tecnologie'),
+('hardware', 'informatiche'),
+('software', 'informatiche'),
+('elettroniche', 'tecnologie'),
+('smartphone', 'elettroniche'),
+('televisori', 'elettroniche'),
 
--- Gerarchia Cibo
-('Frutta', 'Cibo'),
-('Agrume', 'Frutta'),
-('Frutto_Rosso', 'Frutta'),
-('Verdura', 'Cibo'),
-('Ortaggio_a_Foglia', 'Verdura'),
-('Tubero', 'Verdura'),
-('Bevanda', 'Cibo'),
-('Bevanda_Calda', 'Bevanda'),
-('Bevanda_Fredda', 'Bevanda');
+-- Gerarchia cibi
+('frutti', 'cibi'),
+('agrumi', 'frutti'),
+('frutti_rossi', 'frutti'),
+('verdure', 'cibi'),
+('ortaggi_a_foglia', 'verdure'),
+('tuberi', 'verdure'),
+('bevande', 'cibi'),
+('bevande_calde', 'bevande'),
+('bevande_fredde', 'bevande');
 
 -- 3. POPOLAMENTO PAROLE (129 Parole)
 INSERT INTO word (token, category) VALUES 
--- Parole per Animale (Radice)
-('regno', 'Animale'), ('organismo', 'Animale'), ('respiro', 'Animale'), ('vita', 'Animale'),
-('placenta', 'Mammifero'), ('pelo', 'Mammifero'), ('ghiandole', 'Mammifero'), ('viviparo', 'Mammifero'),
-('pastore', 'Cane'), ('segugio', 'Cane'), ('levriero', 'Cane'), ('terrier', 'Cane'), ('molossoide', 'Cane'),
-('siamese', 'Gatto'), ('persiano', 'Gatto'), ('soriano', 'Gatto'), ('bengala', 'Gatto'), ('certosino', 'Gatto'),
-('purosangue', 'Cavallo'), ('pony', 'Cavallo'), ('stallone', 'Cavallo'), ('puledro', 'Cavallo'), ('trotto', 'Cavallo'),
-('piume', 'Uccello'), ('becco', 'Uccello'), ('ali', 'Uccello'), ('volo', 'Uccello'),
-('aquila', 'Rapace'), ('falco', 'Rapace'), ('gufo', 'Rapace'), ('sparviero', 'Rapace'), ('poiana', 'Rapace'),
-('passero', 'Passeriforme'), ('rondine', 'Passeriforme'), ('usignolo', 'Passeriforme'), ('corvo', 'Passeriforme'), ('merlo', 'Passeriforme'),
-('squame', 'Rettile'), ('sanguefreddo', 'Rettile'), ('muta', 'Rettile'), ('oviparo', 'Rettile'),
-('vipera', 'Serpente'), ('pitone', 'Serpente'), ('cobra', 'Serpente'), ('boa', 'Serpente'), ('anaconda', 'Serpente'),
-('geco', 'Lucertola'), ('iguana', 'Lucertola'), ('camaleonte', 'Lucertola'), ('varano', 'Lucertola'), ('drago', 'Lucertola'),
+-- Parole per animali (Radice)
+('regno', 'animali'), ('organismo', 'animali'), ('respiro', 'animali'), ('vita', 'animali'),
+('placenta', 'mammiferi'), ('pelo', 'mammiferi'), ('ghiandole', 'mammiferi'), ('viviparo', 'mammiferi'),
+('pastore', 'cani'), ('segugio', 'cani'), ('levriero', 'cani'), ('terrier', 'cani'), ('molossoide', 'cani'),
+('siamese', 'gatti'), ('persiano', 'gatti'), ('soriano', 'gatti'), ('bengala', 'gatti'), ('certosino', 'gatti'),
+('purosangue', 'cavalli'), ('pony', 'cavalli'), ('stallone', 'cavalli'), ('puledro', 'cavalli'), ('trotto', 'cavalli'),
+('piume', 'uccelli'), ('becco', 'uccelli'), ('ali', 'uccelli'), ('volo', 'uccelli'),
+('aquila', 'rapaci'), ('falco', 'rapaci'), ('gufo', 'rapaci'), ('sparviero', 'rapaci'), ('poiana', 'rapaci'),
+('passero', 'passeriformi'), ('rondine', 'passeriformi'), ('usignolo', 'passeriformi'), ('corvo', 'passeriformi'), ('merlo', 'passeriformi'),
+('squame', 'rettili'), ('sanguefreddo', 'rettili'), ('muta', 'rettili'), ('oviparo', 'rettili'),
+('vipera', 'serpenti'), ('pitone', 'serpenti'), ('cobra', 'serpenti'), ('boa', 'serpenti'), ('anaconda', 'serpenti'),
+('geco', 'lucertole'), ('iguana', 'lucertole'), ('camaleonte', 'lucertole'), ('varano', 'lucertole'), ('drago', 'lucertole'),
 
--- Parole per Tecnologia (Radice)
-('innovazione', 'Tecnologia'), ('progresso', 'Tecnologia'), ('futuro', 'Tecnologia'), ('digitale', 'Tecnologia'),
-('bit', 'Informatica'), ('byte', 'Informatica'), ('algoritmo', 'Informatica'), ('rete', 'Informatica'),
-('cpu', 'Hardware'), ('ram', 'Hardware'), ('motherboard', 'Hardware'), ('gpu', 'Hardware'), ('alimentatore', 'Hardware'),
-('os', 'Software'), ('app', 'Software'), ('script', 'Software'), ('database', 'Software'), ('compilatore', 'Software'),
-('circuito', 'Elettronica'), ('transistor', 'Elettronica'), ('resistore', 'Elettronica'), ('led', 'Elettronica'), ('chip', 'Elettronica'),
-('touchscreen', 'Smartphone'), ('batteria', 'Smartphone'), ('fotocamera', 'Smartphone'), ('5g', 'Smartphone'), ('appstore', 'Smartphone'),
-('oled', 'Televisore'), ('qled', 'Televisore'), ('4k', 'Televisore'), ('telecomando', 'Televisore'), ('antenna', 'Televisore'),
+-- Parole per tecnologie (Radice)
+('innovazione', 'tecnologie'), ('progresso', 'tecnologie'), ('futuro', 'tecnologie'), ('digitale', 'tecnologie'),
+('bit', 'informatiche'), ('byte', 'informatiche'), ('algoritmo', 'informatiche'), ('rete', 'informatiche'),
+('cpu', 'hardware'), ('ram', 'hardware'), ('motherboard', 'hardware'), ('gpu', 'hardware'), ('alimentatore', 'hardware'),
+('os', 'software'), ('app', 'software'), ('script', 'software'), ('database', 'software'), ('compilatore', 'software'),
+('circuito', 'elettroniche'), ('transistor', 'elettroniche'), ('resistore', 'elettroniche'), ('led', 'elettroniche'), ('chip', 'elettroniche'),
+('touchscreen', 'smartphone'), ('batteria', 'smartphone'), ('fotocamera', 'smartphone'), ('5g', 'smartphone'), ('appstore', 'smartphone'),
+('oled', 'televisori'), ('qled', 'televisori'), ('4k', 'televisori'), ('telecomando', 'televisori'), ('antenna', 'televisori'),
 
--- Parole per Cibo (Radice)
-('nutrizione', 'Cibo'), ('sapore', 'Cibo'), ('gusto', 'Cibo'), ('pasto', 'Cibo'),
-('seme', 'Frutta'), ('polpa', 'Frutta'), ('dolce', 'Frutta'), ('frutteto', 'Frutta'),
-('limone', 'Agrume'), ('arancia', 'Agrume'), ('pompelmo', 'Agrume'), ('mandarino', 'Agrume'), ('cedro', 'Agrume'),
-('fragola', 'Frutto_Rosso'), ('lampone', 'Frutto_Rosso'), ('mirtillo', 'Frutto_Rosso'), ('mora', 'Frutto_Rosso'), ('ribes', 'Frutto_Rosso'),
-('orto', 'Verdura'), ('radice', 'Verdura'), ('salute', 'Verdura'), ('insalata', 'Verdura'),
-('lattuga', 'Ortaggio_a_Foglia'), ('spinacio', 'Ortaggio_a_Foglia'), ('cavolo', 'Ortaggio_a_Foglia'), ('bietola', 'Ortaggio_a_Foglia'), ('cicoria', 'Ortaggio_a_Foglia'),
-('patata', 'Tubero'), ('topinambur', 'Tubero'), ('manioca', 'Tubero'), ('igname', 'Tubero'), ('batata', 'Tubero'),
-('liquido', 'Bevanda'), ('dissetante', 'Bevanda'), ('bicchiere', 'Bevanda'), ('sorso', 'Bevanda'),
-('caffe', 'Bevanda_Calda'), ('the', 'Bevanda_Calda'), ('tisana', 'Bevanda_Calda'), ('cioccolata', 'Bevanda_Calda'), ('camomilla', 'Bevanda_Calda'),
-('cola', 'Bevanda_Fredda'), ('aranciata', 'Bevanda_Fredda'), ('limonata', 'Bevanda_Fredda'), ('ghiaccio', 'Bevanda_Fredda'), ('frappe', 'Bevanda_Fredda');
+-- Parole per cibi (Radice)
+('nutrizione', 'cibi'), ('sapore', 'cibi'), ('gusto', 'cibi'), ('pasto', 'cibi'),
+('seme', 'frutti'), ('polpa', 'frutti'), ('dolce', 'frutti'), ('frutteto', 'frutti'),
+('limone', 'agrumi'), ('arancia', 'agrumi'), ('pompelmo', 'agrumi'), ('mandarino', 'agrumi'), ('cedro', 'agrumi'),
+('fragola', 'frutti_rossi'), ('lampone', 'frutti_rossi'), ('mirtillo', 'frutti_rossi'), ('mora', 'frutti_rossi'), ('ribes', 'frutti_rossi'),
+('orto', 'verdure'), ('radice', 'verdure'), ('salute', 'verdure'), ('insalata', 'verdure'),
+('lattuga', 'ortaggi_a_foglia'), ('spinacio', 'ortaggi_a_foglia'), ('cavolo', 'ortaggi_a_foglia'), ('bietola', 'ortaggi_a_foglia'), ('cicoria', 'ortaggi_a_foglia'),
+('patata', 'tuberi'), ('topinambur', 'tuberi'), ('manioca', 'tuberi'), ('igname', 'tuberi'), ('batata', 'tuberi'),
+('liquido', 'bevande'), ('dissetante', 'bevande'), ('bicchiere', 'bevande'), ('sorso', 'bevande'),
+('caffe', 'bevande_calde'), ('the', 'bevande_calde'), ('tisana', 'bevande_calde'), ('cioccolata', 'bevande_calde'), ('camomilla', 'bevande_calde'),
+('cola', 'bevande_fredde'), ('aranciata', 'bevande_fredde'), ('limonata', 'bevande_fredde'), ('ghiaccio', 'bevande_fredde'), ('frappe', 'bevande_fredde');
