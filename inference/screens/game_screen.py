@@ -1,6 +1,4 @@
-import sys
-
-import cv2
+import cv2, sys, os, signal
 import numpy as np
 import mediapipe as mp
 import draw
@@ -21,6 +19,9 @@ class GameScreen:
         while True:
             curr_word_len = len(self._curr_word)
             if word_len == curr_word_len:
+                # Svuota la mappa
+                self._counter_map.clear()
+                
                 self.on_win(webcam)
                 break
 
@@ -41,7 +42,17 @@ class GameScreen:
             webcam.show(frame)
 
             key = cv2.waitKey(25)
+
+            # Premere 'esc' sulla tastiera per interrompere il minigioco
+            if key == 27:
+                # Svuota la mappa
+                self._counter_map.clear()
+
+                break
+
+            # Premere 'q' sulla tastiera per terminare il programma
             if key == ord('q'):
+                os.kill(os.getpid(), signal.SIGINT)     # Sveglia il thread principale (Flask)
                 sys.exit()
 
     def draw_ui(self, frame, target_word):

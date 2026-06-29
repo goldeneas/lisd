@@ -1,4 +1,4 @@
-import cv2, draw, threading, sys, mysql.connector, random
+import cv2, draw, threading, sys, mysql.connector, random, os, signal
 from webcam_stream import WebcamStream
 from screens.coco_screen import CocoScreen
 from screens.game_screen import GameScreen
@@ -240,7 +240,9 @@ def ciclo_webcam():
         # Controllo tasti premuti da tastiera
         keyboard_input = cv2.waitKey(25)
 
+        # Premere 'q' sulla tastiera per terminare il programma
         if keyboard_input == ord('q'):
+            os.kill(os.getpid(), signal.SIGINT)     # Sveglia il thread principale (Flask)
             sys.exit()
 
         # Operazioni sulla risorsa condivisa

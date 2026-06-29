@@ -1,20 +1,19 @@
-import cv2, draw
-import sys
+import cv2, draw, sys, os, signal
 from cvlib.object_detection import YOLO
 
 class CocoScreen:
     def __init__(self):
-        self.ver = "tiny"
+        self._ver = "tiny"
         self._confirm_counter = 20
         self._counter_map = {}
 
         # Importa il modello YOLO e le label del dataset COCO da file
-        if(self.ver == "tiny"):
-            self.yolo = YOLO("yolo_models/tiny/yolov4-tiny.weights", 
+        if(self._ver == "tiny"):
+            self._yolo = YOLO("yolo_models/tiny/yolov4-tiny.weights", 
                         "yolo_models/tiny/yolov4-tiny.cfg", 
                         "yolo_models/tiny/coco.names")
         else:
-            self.yolo = YOLO("yolo_models/normal/yolov4.weights", 
+            self._yolo = YOLO("yolo_models/normal/yolov4.weights", 
                         "yolo_models/normal/yolov4.cfg", 
                         "yolo_models/normal/coco.names")
 
@@ -31,7 +30,7 @@ class CocoScreen:
             draw.draw_centered_text(img, "Mostra un oggetto per iniziare la sfida!", height - 40, color=draw.COLOR_WHITE, font_scale=0.7)
 
             # Object detection
-            bbox, label, conf = self.yolo.detect_objects(img)
+            bbox, label, conf = self._yolo.detect_objects(img)
 
             # Liste per il filtraggio degli oggetti rilevati
             filtered_bbox = []
@@ -51,7 +50,7 @@ class CocoScreen:
                 label_maxconf = filtered_label[indice_maxconf]
                 
                 # Disegno riquadro intorno all'oggetto rilevato
-                self.yolo.draw_bbox(img, [filtered_bbox[indice_maxconf]], 
+                self._yolo.draw_bbox(img, [filtered_bbox[indice_maxconf]], 
                                [filtered_label[indice_maxconf]], 
                                [filtered_conf[indice_maxconf]], write_conf=True)
                 
@@ -81,14 +80,14 @@ class CocoScreen:
             # Controllo tasti premuti da tastiera
             keyboard_input = cv2.waitKey(25)
 
-            # Se si preme il tasto 'esc' sulla tastiera, si interrompe la ObjectDetection
+            # Premere 'esc' sulla tastiera per interrompere la ObjectDetection
             if keyboard_input == 27:
-                # Svuota la mappa
                 self._counter_map.clear()
-
                 return None
-            
+
+            # Premere 'q' sulla tastiera per terminare il programma
             elif keyboard_input == ord('q'):
+                os.kill(os.getpid(), signal.SIGINT)     # Sveglia il thread principale (Flask)
                 sys.exit()
             
             # Show dell'immagine
