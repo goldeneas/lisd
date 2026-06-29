@@ -252,7 +252,7 @@ def webhook():
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
             else:
                 stato_sistema["find_coco_object"] = True
-                fulfillment_text = f"Eseguo il gioco in modalità org"
+                fulfillment_text = f"Eseguo il gioco in modalità Object Recognition Game"
 
 
 
@@ -269,7 +269,7 @@ def webhook():
                 fulfillment_text = f"Il database è vuoto, inserisci qualche parola prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = random_word
-                fulfillment_text = f"Eseguo il gioco in modalità rwg"
+                fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
 
     
     # # # Modalità Rnadom Word - BY CATEGORY (Modalità rwg 2)
@@ -286,7 +286,7 @@ def webhook():
                 fulfillment_text = f"La categoria {category.lower()} non esiste o non contiene parole, inserisci qualche parola prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = random_word
-                fulfillment_text = f"Eseguo il gioco in modalità rwg"
+                fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
 
     
     # # # Modalità Rnadom Word - BY ID (Modalità rwg 3)
@@ -303,7 +303,7 @@ def webhook():
                 fulfillment_text = f"La parola {token.lower()} non esiste, inseriscila prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = word.token
-                fulfillment_text = f"Eseguo il gioco in modalità rwg"
+                fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
         
 
     # JSON di risposta finale
