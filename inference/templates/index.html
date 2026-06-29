@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Alphabet Training Tool</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa; color: #212529;
+            display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        }
+        header {
+            background-color: #ffffff; padding: 15px 20px; text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08); border-bottom: 2px solid #00aa66;
+        }
+        header h1 { margin: 0; font-size: 24px; color: #00aa66; letter-spacing: 1px; }
+        .main-container {
+            display: flex; flex: 1; justify-content: center; align-items: center; padding: 20px;
+        }
+        .video-card {
+            background-color: #ffffff; border-radius: 12px; padding: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;
+            max-width: 90%; max-height: 80vh; display: flex; justify-content: center; align-items: center;
+        }
+        .video-feed { width: 100%; height: auto; max-height: 75vh; border-radius: 8px; object-fit: contain; }
+        
+        /* Personalizzazione Dialogflow Messenger - TEMA CHIARO */
+        df-messenger {
+            --df-messenger-brand-color: #00aa66;
+            --df-messenger-font-color: #212529;
+            --df-messenger-chat-background-color: #ffffff;
+            
+            /* Messaggi dell'utente (Fondo verde brand, testo bianco) */
+            --df-messenger-user-message: #00aa66;
+            --df-messenger-user-message-text-color: #ffffff;
+            
+            /* SARA: Fondo grigio chiaro, testo scuro inserito esplicitamente per evitare il bianco-su-bianco */
+            --df-messenger-agent-message: #f1f3f4 !important;
+            --df-messenger-agent-message-text-color: #212529 !important;
+            
+            /* Input box inferiore */
+            --df-messenger-input-box-color: #ffffff;
+            --df-messenger-input-font-color: #212529;
+            --df-messenger-input-placeholder-font-color: #757575;
+        }
+
+        /* Regola globale di sicurezza per forzare la visibilità del testo nei componenti Shadow DOM */
+        df-messenger {
+            color: #212529 !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Sign Alphabet Training Tool</h1>
+    </header>
+    <div class="main-container">
+        <div class="video-card">
+            <img class="video-feed" src="/video_feed" alt="Webcam Live Feed">
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+    <df-messenger
+      intent="WELCOME"
+      chat-title="SARA"
+      agent-id="6c8f676f-a598-4dd7-82bf-a1c50d4ae631"
+      language-code="it">
+    </df-messenger>
+</body>
+</html>

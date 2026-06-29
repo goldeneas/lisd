@@ -1,11 +1,11 @@
-import cv2, draw, threading, sys, mysql.connector, random, os, signal
+import cv2, draw, threading, sys, mysql.connector, random, os, signal, time
 from webcam_stream import WebcamStream
 from screens.coco_screen import CocoScreen
 from screens.game_screen import GameScreen
 from knn_hand_predictor import KNNHandPredictor
 from tm_hand_predictor import TMHandPredictor
 from hand_predictor import HandPredictor
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response, render_template 
 from utility import print_category_tree
 from db.src.db_manager import DBManagerMySQL
 from db.src.word_dao import WordDAOMySQL
@@ -20,6 +20,8 @@ app = Flask(__name__)
 wordDao = WordDAOMySQL()
 categoryDao = CategoryDAOMySQL()
 
+# Riferimento globale alla webcam per permettere a Flask di accedere ai frame ciclici
+webcam_global = None
 
 # VARIABILI DI STATO GLOBALI E MECCANISMO DI THREAD LOCK
 # Thread Lock
@@ -29,11 +31,38 @@ lock_stato = threading.Lock()
 stato_sistema = {
     "find_coco_object": False,
     "target_word": "",
-    "running": True             # Per chiuderere in modo pulito il ciclo della webcam
+    "running": True             
 }
 
+# ROTTE PER IL SITO WEB
+
+@app.route('/')
+def index():
+    """Serve la pagina web caricando il file dalla cartella templates."""
+    return render_template('index.html')
+
+def gen_frames():
+    """Generatore che estrae i frame catturati e li invia come stream MJPEG."""
+    global webcam_global
+    while True:
+        if webcam_global is not None and webcam_global.current_frame is not None:
+            frame_corrente = webcam_global.current_frame.copy()
+            ret, buffer = cv2.imencode('.jpg', frame_corrente)
+            if ret:
+                frame_bytes = buffer.tobytes()
+                yield (b'--frame\r\n'
+                       b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+        time.sleep(0.03)  # Limita lo streaming a circa 30 FPS
+
+@app.route('/video_feed')
+def video_feed():
+    """Endpoint che distribuisce lo stream video all'HTML."""
+    return Response(gen_frames(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 @app.route('/webhook', methods=['POST'])
+
+
+# WEBHOOK DIALOGFLOW
 def webhook():
     global stato_sistema
     
@@ -244,7 +273,7 @@ def webhook():
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
             elif not random_word:
-                fulfillment_text = f"La categoria {category.lower()} non esite o non contiene parole, inserisci qualche parola prima di giocare in questa modalità"
+                fulfillment_text = f"La categoria {category.lower()} non esiste o non contiene parole, inserisci qualche parola prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = random_word
                 fulfillment_text = f"Eseguo il gioco in modalità rwg"
@@ -261,7 +290,7 @@ def webhook():
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
             elif not word:
-                fulfillment_text = f"La parola {token.lower()} non esite, inseriscila prima di giocare in questa modalità"
+                fulfillment_text = f"La parola {token.lower()} non esiste, inseriscila prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = word.token
                 fulfillment_text = f"Eseguo il gioco in modalità rwg"
@@ -273,12 +302,13 @@ def webhook():
     })
 
 
+
 def ciclo_webcam():
-    global stato_sistema
+    global stato_sistema, webcam_global
 
     is_webcam_flipped = True
-
     webcam = WebcamStream(is_webcam_flipped)
+    webcam_global = webcam 
 
     knn_predictor = KNNHandPredictor(is_webcam_flipped)
     tm_predictor = TMHandPredictor()
@@ -291,13 +321,10 @@ def ciclo_webcam():
     game_screen = GameScreen(hand_predictor)
     coco_screen = CocoScreen()
 
-
     while webcam.is_started():
         frame = webcam.read_frame()
         
-        # UI Migliorata
         draw.draw_header(frame, "Sign Alphabet Training Tool")
-        
         height, width = frame.shape[:2]
         draw.draw_panel(frame, (20, height - 80), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
         draw.draw_centered_text(frame, "Scegli se iniziare a Giocare o Gestire il database!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
@@ -354,7 +381,7 @@ if __name__ == '__main__':
     # Nota: use_reloader=False è fondamentale quando si usa il multithreading in Flask,
     # altrimenti Flask avvierebbe il codice della webcam due volte
     try:
-        app.run(port=5000, debug=True, use_reloader=False)
+        app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
     finally:
         with lock_stato:
             # Quando il server Flask viene spento, ferma anche il ciclo della webcam

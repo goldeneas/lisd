@@ -6,6 +6,7 @@ class WebcamStream:
         self._flipped = flip_frame
         self._started = True
         self._window_name = "Webcam"
+        self.current_frame = None       # Memorizza l'ultimo frame per il server Web
 
     def start(self):
         self.cap = cv2.VideoCapture(0)
@@ -26,7 +27,11 @@ class WebcamStream:
         return frame
 
     def show(self, frame):
-        cv2.imshow(self._window_name, frame)
+        # Intercetta il frame
+        self.current_frame = frame
+        
+        # Mostra la finestra anche sul PC
+        cv2.imshow(self._window_name, frame) 
 
     def shape(self):
         _, _, width, height = cv2.getWindowImageRect(self._window_name)
