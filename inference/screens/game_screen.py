@@ -12,11 +12,18 @@ class GameScreen:
         self._counter_map = {}
         self._show_sign_image = False
 
-    def start_game(self, webcam, target_word):
+    def start_game(self, webcam, target_word, stato_sistema, lock_stato):
         self._curr_word = ""
 
         word_len = len(target_word)
         while True:
+
+            # Controllo 'esc' da web
+            with lock_stato:
+                if not stato_sistema["target_word"]:
+                    self._counter_map.clear()
+                    break
+
             curr_word_len = len(self._curr_word)
             if word_len == curr_word_len:
                 # Svuota la mappa

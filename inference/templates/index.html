@@ -69,5 +69,29 @@
       agent-id="6c8f676f-a598-4dd7-82bf-a1c50d4ae631"
       language-code="it">
     </df-messenger>
+
+    <script>
+        document.addEventListener('keydown', function(event) {
+            // Controlla se il tasto premuto è l'Escape (Esc)
+            if (event.key === 'Escape' || event.keyCode === 27) {
+                console.log("Tasto ESC rilevato sul browser! Invio richiesta di reset...");
+                
+                // Invia una richiesta POST alla rotta Flask
+                fetch('/reset_game', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Reset completato lato server:', data.message);
+                })
+                .catch((error) => {
+                    console.error('Errore durante il reset:', error);
+                });
+            }
+        });
+    </script>
 </body>
 </html>

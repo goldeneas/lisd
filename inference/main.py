@@ -59,6 +59,16 @@ def video_feed():
     """Endpoint che distribuisce lo stream video all'HTML."""
     return Response(gen_frames(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
+@app.route('/reset_game', methods=['POST'])
+def reset_game():
+    """Endpoint chiamato dal browser quando l'utente preme ESC."""
+    global stato_sistema
+    with lock_stato:
+        # Reset degli stati
+        stato_sistema["find_coco_object"] = False
+        stato_sistema["target_word"] = ""
+    return jsonify({"status": "success", "message": "Gioco interrotto e resettato."})
+
 @app.route('/webhook', methods=['POST'])
 
 
@@ -350,7 +360,7 @@ def ciclo_webcam():
 
         # Se viene settata la variabile find_coco_object attraverso la webhook, si avvia la ObjectDetection
         if local_Find_coco_object:
-            local_Target_word = coco_screen.find_object(webcam)
+            local_Target_word = coco_screen.find_object(webcam, stato_sistema, lock_stato)
             local_Find_coco_object = False
             
             with lock_stato:
@@ -359,7 +369,7 @@ def ciclo_webcam():
 
 
         if local_Target_word:
-            game_screen.start_game(webcam, local_Target_word)
+            game_screen.start_game(webcam, local_Target_word, stato_sistema, lock_stato)
             
             local_Target_word = ""
             with lock_stato:

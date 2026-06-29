@@ -19,8 +19,15 @@ class CocoScreen:
 
         print("[INFO] YOLO initialized successfully.")
 
-    def find_object(self, webcam):
+    def find_object(self, webcam, stato_sistema, lock_stato):
         while True:
+
+            # Controllo 'esc' da web
+            with lock_stato:
+                if not stato_sistema["find_coco_object"] and not stato_sistema["target_word"]:
+                    self._counter_map.clear()
+                    return None
+            
             # Prende l'immagine dalla webcam
             img = webcam.read_frame()
             height, width = img.shape[:2]
