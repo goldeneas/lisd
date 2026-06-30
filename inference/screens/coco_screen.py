@@ -94,7 +94,7 @@ class CocoScreen:
 
             # Premere 'q' sulla tastiera per terminare il programma
             elif keyboard_input == ord('q'):
-                os.kill(os.getpid(), signal.SIGINT)     # Sveglia il thread principale (Flask)
+                os.kill(os.getpid(), signal.SIGINT)     # Termina il programma
                 sys.exit()
             
             # Show dell'immagine

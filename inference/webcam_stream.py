@@ -31,7 +31,7 @@ class WebcamStream:
         self.current_frame = frame
         
         # Mostra la finestra anche sul PC
-        cv2.imshow(self._window_name, frame) 
+        # cv2.imshow(self._window_name, frame) 
 
     def shape(self):
         _, _, width, height = cv2.getWindowImageRect(self._window_name)

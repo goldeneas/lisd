@@ -4,79 +4,569 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign Alphabet Training Tool</title>
+    <!-- Import Google Fonts (Outfit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        body {
-            margin: 0; padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa; color: #212529;
-            display: flex; flex-direction: column; height: 100vh; overflow: hidden;
-        }
-        header {
-            background-color: #ffffff; padding: 15px 20px; text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08); border-bottom: 2px solid #00aa66;
-        }
-        header h1 { margin: 0; font-size: 24px; color: #00aa66; letter-spacing: 1px; }
-        .main-container {
-            display: flex; flex: 1; justify-content: center; align-items: center; padding: 20px;
-        }
-        .video-card {
-            background-color: #ffffff; border-radius: 12px; padding: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e0e0e0;
-            max-width: 90%; max-height: 80vh; display: flex; justify-content: center; align-items: center;
-        }
-        .video-feed { width: 100%; height: auto; max-height: 75vh; border-radius: 8px; object-fit: contain; }
-        
-        /* Personalizzazione Dialogflow Messenger - TEMA CHIARO */
-        df-messenger {
-            --df-messenger-brand-color: #00aa66;
-            --df-messenger-font-color: #212529;
-            --df-messenger-chat-background-color: #ffffff;
-            
-            /* Messaggi dell'utente (Fondo verde brand, testo bianco) */
-            --df-messenger-user-message: #00aa66;
-            --df-messenger-user-message-text-color: #ffffff;
-            
-            /* SARA: Fondo grigio chiaro, testo scuro inserito esplicitamente per evitare il bianco-su-bianco */
-            --df-messenger-agent-message: #f1f3f4 !important;
-            --df-messenger-agent-message-text-color: #212529 !important;
-            
-            /* Input box inferiore */
-            --df-messenger-input-box-color: #ffffff;
-            --df-messenger-input-font-color: #212529;
-            --df-messenger-input-placeholder-font-color: #757575;
+        :root {
+            --bg-color: #0b0f19;
+            --bg-gradient: linear-gradient(135deg, #070a13 0%, #111827 100%);
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --accent-color: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --header-bg: rgba(15, 23, 42, 0.8);
+            --shadow-primary: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
         }
 
-        /* Regola globale di sicurezza per forzare la visibilità del testo nei componenti Shadow DOM */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER DESIGN */
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-color), #059669);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-color);
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* DASHBOARD GRID */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            flex: 1;
+            padding: 24px;
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 0; /* Important for scroll contexts */
+        }
+
+        /* GLASS CARD COMMON */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-primary);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(16, 185, 129, 0.2);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.05);
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* WEBCAM COLUMN */
+        .webcam-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            background: #030712;
+            position: relative;
+            min-height: 0;
+        }
+
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Default to Cover to fill the card */
+            display: block;
+            transition: object-fit 0.2s ease;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        /* DIALOGFLOW INLINE CHAT */
+        .chat-container {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        /* DIALOGFLOW MESSENGER CUSTOM INLINE STYLING */
         df-messenger {
-            color: #212529 !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 1 !important;
+            bottom: auto !important;
+            right: auto !important;
+            
+            /* Custom Theme Colors */
+            --df-messenger-brand-color: #10b981;
+            --df-messenger-font-color: #f8fafc;
+            --df-messenger-chat-background-color: #111827;
+            
+            /* User Messages (Green Emerald) */
+            --df-messenger-user-message: #10b981;
+            --df-messenger-user-message-text-color: #ffffff;
+            
+            /* Bot Messages (Dark Slate) */
+            --df-messenger-bot-message: #1f2937;
+            
+            /* Bottom Input Box */
+            --df-messenger-input-box-color: #0f172a;
+            --df-messenger-input-font-color: #f8fafc;
+            --df-messenger-input-placeholder-font-color: #94a3b8;
+            --df-messenger-send-icon: #10b981;
+            --df-messenger-chat-window-height: 100%;
+            --df-messenger-chat-window-width: 100%;
+        }
+
+        /* Force general style variables for standard Dialogflow messenger widget elements */
+        df-messenger {
+            font-family: 'Outfit', sans-serif !important;
+            color: #f8fafc !important;
+        }
+
+        /* FOOTER / TIPS */
+        footer {
+            padding: 14px 30px;
+            background: rgba(7, 10, 19, 0.8);
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .tips-list {
+            display: flex;
+            gap: 20px;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .key-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--text-main);
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1.1fr 0.9fr;
+                height: calc(100vh - 120px);
+                padding: 16px;
+                gap: 16px;
+            }
+            body {
+                overflow-y: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+                text-align: center;
+            }
+            .dashboard {
+                height: auto;
+                grid-template-rows: auto 500px;
+            }
+            footer {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            .tips-list {
+                flex-direction: column;
+                gap: 6px;
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes pulse-glow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>Sign Alphabet Training Tool</h1>
-    </header>
-    <div class="main-container">
-        <div class="video-card">
-            <img class="video-feed" src="/video_feed" alt="Webcam Live Feed">
+        <div class="header-logo">
+            <div class="header-icon">S</div>
+            <h1>Sign Alphabet Training Tool</h1>
         </div>
-    </div>
+        <div class="status-container">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Webcam Attiva
+            </div>
+        </div>
+    </header>
 
+    <main class="dashboard">
+        <!-- WEBCAM FRAME CARD -->
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-video"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                    Video Feed & Predizione
+                </div>
+                <button id="toggle-aspect" class="action-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                    <span>Adatta Schermo</span>
+                </button>
+            </div>
+            <div class="webcam-container">
+                <img class="video-feed" src="/video_feed" alt="Webcam Live Feed">
+            </div>
+        </div>
+
+        <!-- DIALOGFLOW MESSENGER CARD -->
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-message-square"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Assistente SARA
+                </div>
+            </div>
+            <div class="chat-container">
+                <df-messenger
+                  intent="WELCOME"
+                  chat-title="SARA"
+                  agent-id="6c8f676f-a598-4dd7-82bf-a1c50d4ae631"
+                  language-code="it"
+                  expand="true">
+                  <!-- Use df-messenger-chat child for an inline, open chat window instead of a floating bubble -->
+                  <df-messenger-chat chat-title="SARA"></df-messenger-chat>
+                </df-messenger>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div>LISD Inference Project © 2026</div>
+        <div class="tips-list">
+            <div class="tip-item">
+                <span>Premi</span>
+                <span class="key-badge">ESC</span>
+                <span>nel browser per resettare la sfida</span>
+            </div>
+            <div class="tip-item">
+                <span>Premi</span>
+                <span class="key-badge">Q</span>
+                <span>sulla finestra della webcam per chiudere</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Dialogflow Messenger script -->
     <script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
-    <df-messenger
-      intent="WELCOME"
-      chat-title="SARA"
-      agent-id="6c8f676f-a598-4dd7-82bf-a1c50d4ae631"
-      language-code="it">
-    </df-messenger>
 
     <script>
+        // Toggle Aspect Ratio for Webcam
+        const toggleBtn = document.getElementById('toggle-aspect');
+        const videoFeed = document.querySelector('.video-feed');
+        if (toggleBtn && videoFeed) {
+            toggleBtn.addEventListener('click', function() {
+                if (videoFeed.style.objectFit === 'contain') {
+                    videoFeed.style.objectFit = 'cover';
+                    toggleBtn.querySelector('span').textContent = 'Adatta Schermo';
+                } else {
+                    videoFeed.style.objectFit = 'contain';
+                    toggleBtn.querySelector('span').textContent = 'Riempi Schermo';
+                }
+            });
+        }
+
+        // Dialogflow Shadow DOM Inline Hack
+        const dfMessenger = document.querySelector('df-messenger');
+        
+        const cssToInject = `
+            .df-messenger-wrapper, .df-messenger-wrapper.expanded, .expanded, df-messenger-chat, df-messenger-chat-bubble {
+                position: relative !important;
+                bottom: auto !important;
+                right: auto !important;
+                height: 100% !important;
+                width: 100% !important;
+                z-index: 1 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                background-color: #111827 !important;
+                background: #111827 !important;
+            }
+            #widgetIcon {
+                display: none !important;
+            }
+            df-messenger-chat-bubble {
+                position: relative !important;
+                bottom: auto !important;
+                right: auto !important;
+                height: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                display: block !important;
+                background-color: #111827 !important;
+            }
+            .chat-wrapper, .chat-wrapper.expanded, div.chat-wrapper[opened="true"] {
+                position: relative !important;
+                bottom: auto !important;
+                right: auto !important;
+                height: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                background-color: #111827 !important;
+                background: #111827 !important;
+            }
+            .title-bar, df-messenger-titlebar, .df-messenger-titlebar, #titleBar {
+                display: none !important;
+            }
+            .message-list {
+                background-color: #111827 !important;
+            }
+            .message {
+                font-family: 'Outfit', sans-serif !important;
+            }
+            .bot-message, .agent-message, bot-message, .message.bot {
+                background-color: #1f2937 !important;
+                color: #f8fafc !important;
+            }
+            .user-message, user-message, .message.user {
+                background-color: #10b981 !important;
+                color: #ffffff !important;
+            }
+            .input-container {
+                background-color: #0f172a !important;
+                color: #f8fafc !important;
+                border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+            }
+            .input-box-wrapper, .input-box-wrapper:focus, .input-box-wrapper:focus-within, .input-box-wrapper:active {
+                background-color: #0f172a !important;
+                border: 1px solid rgba(255, 255, 255, 0.08) !important;
+                border-radius: 8px !important;
+                color: #f8fafc !important;
+                outline: none !important;
+                box-shadow: none !important;
+            }
+            input, input:focus, input:active {
+                color: #f8fafc !important;
+                background-color: transparent !important;
+                outline: none !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            input::placeholder {
+                color: #94a3b8 !important;
+            }
+            .send-icon {
+                fill: #10b981 !important;
+            }
+        `;
+
+        function injectStylesRecursively(root) {
+            if (!root) return;
+
+            // Inietta lo stile in questo shadow root
+            let style = root.querySelector('#custom-dark-mode-injected-styles');
+            if (!style) {
+                style = document.createElement('style');
+                style.id = 'custom-dark-mode-injected-styles';
+                root.appendChild(style);
+            }
+            style.innerHTML = cssToInject;
+
+            // Cerca ricorsivamente tutti i figli che hanno un shadow root
+            const children = root.querySelectorAll('*');
+            for (const child of children) {
+                if (child.shadowRoot) {
+                    injectStylesRecursively(child.shadowRoot);
+                }
+            }
+        }
+
+        function makeInline(messenger) {
+            if (messenger && messenger.shadowRoot) {
+                injectStylesRecursively(messenger.shadowRoot);
+            }
+        }
+
+        if (dfMessenger) {
+            // Apply immediately if already loaded
+            if (dfMessenger.shadowRoot) {
+                makeInline(dfMessenger);
+                dfMessenger.openChat();
+            }
+
+            // Add event listeners
+            dfMessenger.addEventListener('df-messenger-loaded', function() {
+                makeInline(dfMessenger);
+                dfMessenger.openChat();
+                
+                // Keep applying inline style at intervals during initial loading to prevent flashes or delays
+                let attempts = 0;
+                const interval = setInterval(function() {
+                    makeInline(dfMessenger);
+                    dfMessenger.openChat();
+                    attempts++;
+                    if (attempts > 15) clearInterval(interval);
+                }, 200);
+            });
+        }
+
+        window.addEventListener('dfMessengerLoaded', function() {
+            if (dfMessenger) {
+                makeInline(dfMessenger);
+                dfMessenger.openChat();
+            }
+        });
+
+        // ESC Keydown Reset Listener
         document.addEventListener('keydown', function(event) {
-            // Controlla se il tasto premuto è l'Escape (Esc)
             if (event.key === 'Escape' || event.keyCode === 27) {
                 console.log("Tasto ESC rilevato sul browser! Invio richiesta di reset...");
-                
-                // Invia una richiesta POST alla rotta Flask
                 fetch('/reset_game', {
                     method: 'POST',
                     headers: {

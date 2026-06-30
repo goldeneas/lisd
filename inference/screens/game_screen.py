@@ -59,7 +59,7 @@ class GameScreen:
 
             # Premere 'q' sulla tastiera per terminare il programma
             if key == ord('q'):
-                os.kill(os.getpid(), signal.SIGINT)     # Sveglia il thread principale (Flask)
+                os.kill(os.getpid(), signal.SIGINT)     # Termina il programma
                 sys.exit()
 
     def draw_ui(self, frame, target_word):

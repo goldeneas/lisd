@@ -346,7 +346,7 @@ def ciclo_webcam():
 
         # Premere 'q' sulla tastiera per terminare il programma
         if keyboard_input == ord('q'):
-            os.kill(os.getpid(), signal.SIGINT)     # Sveglia il thread principale (Flask)
+            os.kill(os.getpid(), signal.SIGINT)     # Termina il programma
             sys.exit()
 
         # Operazioni sulla risorsa condivisa
@@ -383,18 +383,17 @@ def ciclo_webcam():
 ### MAIN PRINCIPALE ###
 if __name__ == '__main__':
 
-    # Creazione thread separato per la webcam
-    thread_webcam = threading.Thread(target=ciclo_webcam)
-    thread_webcam.start()
+    # Il server Flask viene avviato su un thread separato
+    # Nota: use_reloader=False è fondamentale quando si usa il multithreading in Flask.
+    # Usiamo debug=False per evitare problemi di segnali sul thread secondario.
+    thread_flask = threading.Thread(target=lambda: app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False))
+    thread_flask.daemon = True
+    thread_flask.start()
     
-    # Il server Flask viene avviato sul thread principale
-    # Nota: use_reloader=False è fondamentale quando si usa il multithreading in Flask,
-    # altrimenti Flask avvierebbe il codice della webcam due volte
     try:
-        app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+        # Eseguiamo il ciclo webcam sul thread principale per evitare errori GUI su macOS
+        ciclo_webcam()
     finally:
         with lock_stato:
-            # Quando il server Flask viene spento, ferma anche il ciclo della webcam
+            # Quando il ciclo webcam termina, ferma anche gli altri componenti
             stato_sistema["running"] = False
-
-        thread_webcam.join()
