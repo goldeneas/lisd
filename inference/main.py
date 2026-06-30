@@ -331,18 +331,17 @@ def webhook():
     
     # # # Modalità Rnadom Word - BY ID (Modalità rwg 3)
     elif intent_name == 'rwg-by-id':
-        category = str(parameters.get('category'))
         token = str(parameters.get('token'))
-        word = wordDao.select_by_id(token=token, category=category)
+        words = wordDao.select_all_of_token(token=token)
         
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
-            elif not word:
+            elif not words:
                 fulfillment_text = f"La parola {token.lower()} non esiste, inseriscila prima di giocare in questa modalità"
             else:
-                stato_sistema["target_word"] = word.token
+                stato_sistema["target_word"] = words[0].token
                 stato_sistema["mode"] = "game"
                 stato_sistema["curr_word"] = ""
                 stato_sistema["win"] = False
