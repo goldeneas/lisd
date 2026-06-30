@@ -17,7 +17,7 @@ class CocoScreen:
                         "yolo_models/normal/yolov4.cfg", 
                         "yolo_models/normal/coco.names")
 
-        print("[INFO] YOLO initialized successfully.")
+        print("[SUCCESS] YOLO initialized successfully.")
 
     def find_object(self, webcam, stato_sistema, lock_stato):
         while True:
