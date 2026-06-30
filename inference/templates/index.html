@@ -783,6 +783,23 @@
 			.message-list {
 				background-color: #111827 !important;
 			}
+			.message-list-wrapper {
+				display: flex !important;
+				flex-direction: column !important;
+				flex: 1 1 auto !important;
+				min-height: 0 !important;
+				overflow: hidden !important;
+			}
+            #messageList {
+				justify-content: flex-end !important;	// per scrollare commentare questa riga
+				display: flex !important;
+				flex: 1 1 !important;
+				flex-direction: column !important;
+				overflow-x: hidden !important;
+				overflow-y: hidden !important;		// per scrollare overflow-y: scroll
+				padding: 10px !important;
+				min-height: 0 !important;
+			}
 			.message {
 				font-family: 'Outfit', sans-serif !important;
 			}
