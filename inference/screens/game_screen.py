@@ -192,9 +192,10 @@ class GameScreen:
 
         self._counter_map[prediction] += 1
 
-        # Decadimento per tutti gli altri caratteri non predetti in questo frame
+        # Decadimento per tutti gli altri caratteri non predetti in questo frame,
+        # ma senza ridurre il progresso della lettera corretta della sfida.
         for char in list(self._counter_map.keys()):
-            if char != prediction:
+            if char != prediction and char != required_prediction:
                 self._counter_map[char] = max(0, self._counter_map[char] - 1)
 
         is_correct_prediction = prediction == required_prediction

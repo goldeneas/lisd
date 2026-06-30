@@ -427,30 +427,29 @@
 				color: #ffffff;
 			}
 			
-			/* PROGRESS CONTAINER */
-			.hud-progress-container {
-				width: 250px;
+			/* GLOBAL CONFIRM PROGRESS BAR (Placed below the webcam/word panel) */
+			.hud-global-progress-container {
+				width: 100%;
 				height: 6px;
-				background: rgba(255, 255, 255, 0.1);
-				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.08);
+				border-top: 1px solid rgba(255, 255, 255, 0.04);
 				overflow: hidden;
-				border: 1px solid rgba(255, 255, 255, 0.05);
-				transition: opacity 0.3s ease;
+				transition: all 0.3s ease;
 				opacity: 0;
-				margin-top: 4px;
+				display: none;
 			}
-			
-			.hud-progress-container.active {
+
+			.hud-global-progress-container.active {
 				opacity: 1;
+				display: block;
 			}
-			
-			.hud-progress-bar {
+
+			.hud-global-progress-bar {
 				height: 100%;
 				width: 0%;
-				background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-				box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-				border-radius: 999px;
-				transition: width 0.1s ease;
+				background: linear-gradient(90deg, #3b82f6 0%, #10b981 100%);
+				box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+				transition: width 0.15s ease;
 			}
 			
 			/* BOTTOM BAR FOR WEBCAM CARD */
@@ -524,6 +523,8 @@
 				color: #ef4444;
 				animation: pulse-border-wrong 1.5s infinite;
 			}
+
+			/* GAME PROGRESS BAR CLEANED UP */
 			
 			/* HINT PICTURE IN PICTURE (Overlaying on top-left of the webcam container) */
 			.hud-hint {
@@ -674,6 +675,11 @@
 					<div id="hud-letters" class="letters-container"></div>
 				</div>
 
+				<!-- Global confirm progress bar right below the webcam/word panel -->
+				<div id="hud-global-progress-wrapper" class="hud-global-progress-container">
+					<div id="hud-global-progress" class="hud-global-progress-bar"></div>
+				</div>
+
 				<!-- Win Screen Overlay (covering the whole card) -->
 				<div id="hud-win-screen" class="hud-win-overlay hidden">
 					<div class="win-content">
@@ -696,9 +702,6 @@
 				<div id="hud-status" class="hud-status-panel">
 					<div class="hud-status-title" id="hud-title">Stato</div>
 					<div class="hud-status-text" id="hud-message">Scegli se iniziare a Giocare o Gestire il database!</div>
-					<div id="hud-progress-wrapper" class="hud-progress-container">
-						<div id="hud-progress" class="hud-progress-bar"></div>
-					</div>
 				</div>
 
 				<div class="chat-container">
@@ -912,11 +915,8 @@
 										function updateGameHUD() {
 											fetch('/game_state')
 											.then(response => response.json())
-											.then(state => {
-												const statusTitle = document.getElementById('hud-title');
+											.then(state => {												const statusTitle = document.getElementById('hud-title');
 												const statusMessage = document.getElementById('hud-message');
-												const progressWrapper = document.getElementById('hud-progress-wrapper');
-												const progressBar = document.getElementById('hud-progress');
 												const hintPip = document.getElementById('hud-hint-pip');
 												const hintImg = document.getElementById('hud-hint-img');
 												const wordPanel = document.getElementById('hud-word-panel-wrapper');
@@ -927,86 +927,93 @@
 												if (state.mode === 'idle') {
 													statusTitle.textContent = "Stato";
 													statusTitle.style.color = "#94a3b8"; // Gray
-													} else if (state.mode === 'object_detection') {
-														statusTitle.textContent = "Scansione Oggetto";
-														statusTitle.style.color = "#3b82f6"; // Blue
-														} else if (state.mode === 'game') {
-															statusTitle.textContent = "Sfida della Parola";
-															statusTitle.style.color = "#10b981"; // Green
-														}
+												} else if (state.mode === 'object_detection') {
+													statusTitle.textContent = "Scansione Oggetto";
+													statusTitle.style.color = "#3b82f6"; // Blue
+												} else if (state.mode === 'game') {
+													statusTitle.textContent = "Sfida della Parola";
+													statusTitle.style.color = "#10b981"; // Green
+												}
 														
-														// 2. Update Status Message
-														statusMessage.textContent = state.status_message || "";
+												// 2. Update Status Message
+												statusMessage.textContent = state.status_message || "";
 														
-														// 3. Update Progress Bar (only during object detection, not during word game)
-														if (state.confirm_progress > 0 && state.mode !== 'game') {
-															progressWrapper.classList.add('active');
-															progressBar.style.width = (state.confirm_progress * 100) + '%';
-															} else {
-																progressWrapper.classList.remove('active');
-																progressBar.style.width = '0%';
-															}
+												// 3. Update Global Progress Bar (always visible in game mode, conditional in object detection)
+												const globalProgressWrapper = document.getElementById('hud-global-progress-wrapper');
+												const globalProgressBar = document.getElementById('hud-global-progress');
+												if (globalProgressWrapper && globalProgressBar) {
+													if (state.mode === 'game') {
+														globalProgressWrapper.classList.add('active');
+														globalProgressBar.style.width = (state.confirm_progress * 100) + '%';
+													} else if (state.mode === 'object_detection' && state.confirm_progress > 0) {
+														globalProgressWrapper.classList.add('active');
+														globalProgressBar.style.width = (state.confirm_progress * 100) + '%';
+													} else {
+														globalProgressWrapper.classList.remove('active');
+														globalProgressBar.style.width = '0%';
+													}
+												}
 															
-															// 5. Update Hint PIP
-															if (state.show_hint && state.hint_char) {
-																hintPip.classList.remove('hidden');
-																hintImg.src = '/solutions/' + state.hint_char.toUpperCase() + '.JPG';
-																} else {
-																	hintPip.classList.add('hidden');
-																}
+												// 5. Update Hint PIP
+												if (state.show_hint && state.hint_char) {
+													hintPip.classList.remove('hidden');
+													hintImg.src = '/solutions/' + state.hint_char.toUpperCase() + '.JPG';
+												} else {
+													hintPip.classList.add('hidden');
+												}
 																
-																// 6. Update Word Progress
-																if (state.mode === 'game' && state.target_word) {
-																	wordPanel.classList.remove('hidden');
+												// 6. Update Word Progress
+												if (state.mode === 'game' && state.target_word) {
+													wordPanel.classList.remove('hidden');
 																	
-																	// Only re-render letter boxes if target word or spelled word changed
-																	if (state.target_word !== lastTargetWord || state.curr_word !== lastCurrWord) {
-																		lastTargetWord = state.target_word;
-																		lastCurrWord = state.curr_word;
+													// Only re-render letter boxes if target word or spelled word changed
+													if (state.target_word !== lastTargetWord || state.curr_word !== lastCurrWord) {
+														lastTargetWord = state.target_word;
+														lastCurrWord = state.curr_word;
 																		
-																		lettersContainer.innerHTML = '';
-																		const target = state.target_word.toUpperCase();
-																		const current = (state.curr_word || "").toUpperCase();
+														lettersContainer.innerHTML = '';
+														const target = state.target_word.toUpperCase();
+														const current = (state.curr_word || "").toUpperCase();
 																		
-																		for (let i = 0; i < target.length; i++) {
-																			const box = document.createElement('div');
-																			box.className = 'letter-box';
-																			box.textContent = target[i];
+														for (let i = 0; i < target.length; i++) {
+															const box = document.createElement('div');
+															box.className = 'letter-box';
+															box.textContent = target[i];
 																			
-																			if (i < current.length) {
-																				box.classList.add('completed');
-																				} else if (i === current.length) {
-																					box.classList.add('active');
-																					box.id = 'active-letter-box'; // Assign ID to find it easily
-																				}
-																				lettersContainer.appendChild(box);
-																			}
-																		}
+															if (i < current.length) {
+																box.classList.add('completed');
+															} else if (i === current.length) {
+																box.classList.add('active');
+																box.id = 'active-letter-box'; // Assign ID to find it easily
+															}
+															lettersContainer.appendChild(box);
+														}
+													}
 																		
-																		// Update active box color based on prediction correctness
-																		const activeBox = document.getElementById('active-letter-box');
-																		if (activeBox) {
-																			if (state.current_prediction && !state.prediction_correct) {
-																				activeBox.classList.add('wrong');
-																				} else {
-																					activeBox.classList.remove('wrong');
-																				}
-																			}
-																			} else {
-																				wordPanel.classList.add('hidden');
-																				lastTargetWord = "";
-																				lastCurrWord = "";
-																			}
+													// Update active box color based on prediction correctness
+													const activeBox = document.getElementById('active-letter-box');
+													if (activeBox) {
+														if (state.current_prediction && !state.prediction_correct) {
+															activeBox.classList.add('wrong');
+														} else {
+															activeBox.classList.remove('wrong');
+														}
+													}
+												} else {
+													wordPanel.classList.add('hidden');
+													lastTargetWord = "";
+													lastCurrWord = "";
+												}
 																			
-																			// 7. Update Win Screen
-																			if (state.win) {
-																				winScreen.classList.remove('hidden');
-																				} else {
-																					winScreen.classList.add('hidden');
-																				}
-																				})
-																				.catch(err => console.error("Errore nel polling dello stato del gioco:", err));
-																			}
+												// 7. Update Win Screen
+												if (state.win) {
+													winScreen.classList.remove('hidden');
+												} else {
+													winScreen.classList.add('hidden');
+												}
+											})
+											.catch(err => console.error("Errore nel polling dello stato del gioco:", err));
+										}
 																			
 																			// Start polling every 150ms
 																			setInterval(updateGameHUD, 150);
