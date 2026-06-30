@@ -273,7 +273,7 @@ def webhook():
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o tieni premuto 'esc' per interromperlo"
             else:
                 # Recupera il percorso della sessione corrente
                 session_path = req.get('session')
@@ -303,7 +303,7 @@ def webhook():
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o tieni premuto 'esc' per interromperlo"
             else:
                 stato_sistema["find_coco_object"] = True
                 stato_sistema["mode"] = "object_detection"
@@ -320,7 +320,7 @@ def webhook():
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o tieni premuto 'esc' per interromperlo"
             elif not words:
                 fulfillment_text = f"Il database è vuoto, inserisci qualche parola prima di giocare in questa modalità"
             else:
@@ -341,7 +341,7 @@ def webhook():
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o tieni premuto 'esc' per interromperlo"
             elif not words:
                 fulfillment_text = f"La categoria {category.lower()} non esiste o non contiene parole, inserisci qualche parola prima di giocare in questa modalità"
             else:
@@ -362,7 +362,7 @@ def webhook():
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
-                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
+                fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o tieni premuto 'esc' per interromperlo"
             elif not words:
                 fulfillment_text = f"La parola {token.lower()} non esiste, inseriscila prima di giocare in questa modalità"
             else:
