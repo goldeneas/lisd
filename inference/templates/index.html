@@ -215,9 +215,11 @@
 				left: 0 !important;
 				width: 100% !important;
 				height: 100% !important;
+				max-height: 100% !important;
 				z-index: 1 !important;
 				bottom: auto !important;
 				right: auto !important;
+				overflow: hidden !important;
 				
 				/* Custom Theme Colors */
 				--df-messenger-brand-color: #10b981;
@@ -244,6 +246,12 @@
 			df-messenger {
 				font-family: 'Outfit', sans-serif !important;
 				color: #f8fafc !important;
+			}
+
+			df-messenger-chat {
+				display: block !important;
+				height: 100% !important;
+				max-height: 100% !important;
 			}
 			
 			/* FOOTER / TIPS */
@@ -865,28 +873,37 @@
 						if (dfMessenger) {
 							makeInline(dfMessenger);
 							dfMessenger.openChat();
+							
+							// Auto re-open chat if it receives a close event
+							dfMessenger.addEventListener('df-chat-closed', function() {
+								dfMessenger.openChat();
+							});
 						}
-						});
-						
-						// ESC Keydown Reset Listener
-						document.addEventListener('keydown', function(event) {
-							if (event.key === 'Escape' || event.keyCode === 27) {
-								console.log("Tasto ESC rilevato sul browser! Invio richiesta di reset...");
-								fetch('/reset_game', {
-									method: 'POST',
-									headers: {
-										'Content-Type': 'application/json'
-									}
-									})
-									.then(response => response.json())
-									.then(data => {
-										console.log('Reset completato lato server:', data.message);
-										})
-										.catch((error) => {
-											console.error('Errore durante il reset:', error);
-											});
-										}
-										});
+					});
+					
+					// ESC Keydown Reset Listener
+					// We use capture phase (third argument = true) to intercept the ESC key
+					// and prevent it from propagating to the Dialogflow widget so the chat doesn't close.
+					document.addEventListener('keydown', function(event) {
+						if (event.key === 'Escape' || event.keyCode === 27) {
+							event.stopPropagation(); // Stop event from closing SARA chat
+							
+							console.log("Tasto ESC rilevato sul browser! Invio richiesta di reset...");
+							fetch('/reset_game', {
+								method: 'POST',
+								headers: {
+									'Content-Type': 'application/json'
+								}
+							})
+							.then(response => response.json())
+							.then(data => {
+								console.log('Reset completato lato server:', data.message);
+							})
+							.catch((error) => {
+								console.error('Errore durante il reset:', error);
+							});
+						}
+					}, true); // Crucial: true enables capturing phase intercepting
 										
 										// HUD Polling & Rendering System
 										let lastTargetWord = "";
