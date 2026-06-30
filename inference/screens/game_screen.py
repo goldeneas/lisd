@@ -29,22 +29,55 @@ class GameScreen:
                 # Svuota la mappa
                 self._counter_map.clear()
                 
-                self.on_win(webcam)
+                with lock_stato:
+                    stato_sistema["win"] = True
+                    stato_sistema["status_message"] = "COMPLIMENTI! Hai completato la parola!"
+                
+                self.on_win(webcam, stato_sistema, lock_stato)
                 break
 
             frame = webcam.read_frame()
             result = self._hand_predictor.predict(frame)
 
-            self.draw_ui(frame, target_word)
-
             if result:
                 frame = self.draw_landmarks(frame, [result])
 
                 prediction = result.prediction().lower()
-                if self.handle_prediction(prediction, target_word):
-                    height, width = frame.shape[:2]
-                    draw.draw_panel(frame, (width // 2 - 250, 80), (width // 2 + 250, 130), color=draw.COLOR_SUCCESS, alpha=0.5)
-                    draw.draw_centered_text(frame, "Mantieni la posizione per confermare!", 115, color=draw.COLOR_WHITE, font_scale=0.7)
+                is_correct = self.handle_prediction(prediction, target_word)
+                
+                # Calcola progresso di conferma
+                required_char = target_word[curr_word_len]
+                current_count = self._counter_map.get(prediction, 0)
+                if prediction == required_char:
+                    progress = min(current_count / self._confirm_counter, 1.0)
+                else:
+                    progress = 0.0
+                
+                with lock_stato:
+                    stato_sistema["mode"] = "game"
+                    stato_sistema["target_word"] = target_word
+                    stato_sistema["curr_word"] = self._curr_word
+                    stato_sistema["current_prediction"] = prediction.upper()
+                    stato_sistema["prediction_correct"] = is_correct
+                    stato_sistema["confirm_progress"] = progress
+                    stato_sistema["show_hint"] = self._show_sign_image
+                    stato_sistema["hint_char"] = required_char.upper() if self._show_sign_image else ""
+                    if is_correct:
+                        stato_sistema["status_message"] = "Ottimo! Mantieni la posizione per confermare la lettera!"
+                    else:
+                        stato_sistema["status_message"] = f"Lettera rilevata: {prediction.upper()}. Mima la lettera '{required_char.upper()}'."
+            else:
+                required_char = target_word[curr_word_len]
+                with lock_stato:
+                    stato_sistema["mode"] = "game"
+                    stato_sistema["target_word"] = target_word
+                    stato_sistema["curr_word"] = self._curr_word
+                    stato_sistema["current_prediction"] = ""
+                    stato_sistema["prediction_correct"] = False
+                    stato_sistema["confirm_progress"] = 0.0
+                    stato_sistema["show_hint"] = self._show_sign_image
+                    stato_sistema["hint_char"] = required_char.upper() if self._show_sign_image else ""
+                    stato_sistema["status_message"] = f"Mima la lettera '{required_char.upper()}' di fronte alla webcam."
 
             webcam.show(frame)
 
@@ -54,7 +87,6 @@ class GameScreen:
             if key == 27:
                 # Svuota la mappa
                 self._counter_map.clear()
-
                 break
 
             # Premere 'q' sulla tastiera per terminare il programma
@@ -153,15 +185,14 @@ class GameScreen:
 
         return curr_frame
 
-    def on_win(self, webcam):
+    def on_win(self, webcam, stato_sistema, lock_stato):
         for i in range(40): # Circa 1 secondo a 25fps
             frame = webcam.read_frame()
-            height, width = frame.shape[:2]
             
-            draw.draw_panel(frame, (0, 0), (width, height), color=draw.COLOR_SUCCESS, alpha=0.4)
-            draw.draw_centered_text(frame, "COMPLIMENTI!", height // 2 - 20, color=draw.COLOR_WHITE, font_scale=2, thickness=4)
-            draw.draw_centered_text(frame, "Hai completato la parola!", height // 2 + 50, color=draw.COLOR_WHITE, font_scale=1, thickness=2)
-            
+            with lock_stato:
+                stato_sistema["win"] = True
+                stato_sistema["status_message"] = "COMPLIMENTI! Hai completato la parola!"
+
             webcam.show(frame)
             cv2.waitKey(25)
 

@@ -32,9 +32,8 @@ class CocoScreen:
             img = webcam.read_frame()
             height, width = img.shape[:2]
 
-            draw.draw_header(img, "Scansione Oggetto")
-            draw.draw_panel(img, (20, height - 70), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
-            draw.draw_centered_text(img, "Mostra un oggetto per iniziare la sfida!", height - 40, color=draw.COLOR_WHITE, font_scale=0.7)
+            with lock_stato:
+                stato_sistema["mode"] = "object_detection"
 
             # Object detection
             bbox, label, conf = self._yolo.detect_objects(img)
@@ -68,21 +67,30 @@ class CocoScreen:
                 self._counter_map[label_maxconf] += 1
 
                 rilevazione_ok = self._counter_map[label_maxconf] >= self._confirm_counter
+                progress = min(self._counter_map[label_maxconf] / self._confirm_counter, 1.0)
+
+                with lock_stato:
+                    stato_sistema["status_message"] = f"Rilevato {label_maxconf.upper()}... Mantieni l'oggetto in vista!"
+                    stato_sistema["confirm_progress"] = progress
 
                 # Ritorna l'oggetto con più confidenza se questo è stato rilevato un certo numero di volte
                 if(rilevazione_ok):
                     # Svuota la mappa
                     self._counter_map.clear()
 
-                    # Feedback visivo rilevamento
-                    draw.draw_panel(img, (0, height // 2 - 50), (width, height // 2 + 50), color=draw.COLOR_SUCCESS, alpha=0.7)
-                    draw.draw_centered_text(img, f"OGGETTO RILEVATO: {label_maxconf.upper()}", height // 2 + 15, color=draw.COLOR_WHITE, font_scale=1.2, thickness=3)
+                    with lock_stato:
+                        stato_sistema["status_message"] = f"OGGETTO RILEVATO: {label_maxconf.upper()}"
+                        stato_sistema["confirm_progress"] = 1.0
 
                     # Show dell'immagine per 3 secondi
                     webcam.show(img)
                     cv2.waitKey(3000)
 
                     return label_maxconf
+            else:
+                with lock_stato:
+                    stato_sistema["status_message"] = "Mostra un oggetto alla webcam per iniziare la sfida!"
+                    stato_sistema["confirm_progress"] = 0.0
 
             # Controllo tasti premuti da tastiera
             keyboard_input = cv2.waitKey(25)

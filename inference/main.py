@@ -5,7 +5,7 @@ from screens.game_screen import GameScreen
 from knn_hand_predictor import KNNHandPredictor
 from tm_hand_predictor import TMHandPredictor
 from hand_predictor import HandPredictor
-from flask import Flask, request, jsonify, Response, render_template 
+from flask import Flask, request, jsonify, Response, render_template, send_from_directory 
 from utility import print_category_tree
 from db.src.db_manager import DBManagerMySQL
 from db.src.word_dao import WordDAOMySQL
@@ -31,7 +31,16 @@ lock_stato = threading.Lock()
 stato_sistema = {
     "find_coco_object": False,
     "target_word": "",
-    "running": True             
+    "running": True,
+    "mode": "idle",
+    "status_message": "Scegli se iniziare a Giocare o Gestire il database!",
+    "curr_word": "",
+    "current_prediction": "",
+    "prediction_correct": False,
+    "confirm_progress": 0.0,
+    "show_hint": False,
+    "hint_char": "",
+    "win": False
 }
 
 # ROTTE PER IL SITO WEB
@@ -67,7 +76,27 @@ def reset_game():
         # Reset degli stati
         stato_sistema["find_coco_object"] = False
         stato_sistema["target_word"] = ""
+        stato_sistema["mode"] = "idle"
+        stato_sistema["status_message"] = "Scegli se iniziare a Giocare o Gestire il database!"
+        stato_sistema["curr_word"] = ""
+        stato_sistema["current_prediction"] = ""
+        stato_sistema["prediction_correct"] = False
+        stato_sistema["confirm_progress"] = 0.0
+        stato_sistema["show_hint"] = False
+        stato_sistema["hint_char"] = ""
+        stato_sistema["win"] = False
     return jsonify({"status": "success", "message": "Gioco interrotto e resettato."})
+
+@app.route('/game_state')
+def game_state():
+    """Ritorna lo stato corrente del gioco in formato JSON."""
+    with lock_stato:
+        return jsonify(stato_sistema)
+
+@app.route('/solutions/<path:filename>')
+def serve_solutions(filename):
+    """Serve le immagini dei suggerimenti LIS direttamente dalla cartella solutions."""
+    return send_from_directory(os.path.join(os.path.dirname(__file__), 'solutions'), filename)
 
 @app.route('/webhook', methods=['POST'])
 
@@ -252,6 +281,9 @@ def webhook():
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
             else:
                 stato_sistema["find_coco_object"] = True
+                stato_sistema["mode"] = "object_detection"
+                stato_sistema["status_message"] = "Mostra un oggetto alla webcam per iniziare la sfida!"
+                stato_sistema["win"] = False
                 fulfillment_text = f"Eseguo il gioco in modalità Object Recognition Game"
 
 
@@ -259,16 +291,20 @@ def webhook():
     # # # Modalità Random Word - BY ALL (Modalità rwg 1)
     elif intent_name == 'rwg-by-all':
         words = wordDao.select_all()
-        random_word = random.choice(words).token
 
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
-            elif not random_word:
+            elif not words:
                 fulfillment_text = f"Il database è vuoto, inserisci qualche parola prima di giocare in questa modalità"
             else:
+                random_word = random.choice(words).token
                 stato_sistema["target_word"] = random_word
+                stato_sistema["mode"] = "game"
+                stato_sistema["curr_word"] = ""
+                stato_sistema["win"] = False
+                stato_sistema["status_message"] = f"Eseguo il gioco in modalità Random Word Game"
                 fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
 
     
@@ -276,16 +312,20 @@ def webhook():
     elif intent_name == 'rwg-by-category':
         category = str(parameters.get('category'))
         words = wordDao.select_all_of_category(category=category)
-        random_word = random.choice(words).token
         
         with lock_stato:
             # Controllo se il gioco è già in esecuzione
             if stato_sistema["find_coco_object"] or stato_sistema["target_word"]:
                 fulfillment_text = f"Il gioco è già attualmente in esecuzione, completalo o premi 'esc' per interromperlo"
-            elif not random_word:
+            elif not words:
                 fulfillment_text = f"La categoria {category.lower()} non esiste o non contiene parole, inserisci qualche parola prima di giocare in questa modalità"
             else:
+                random_word = random.choice(words).token
                 stato_sistema["target_word"] = random_word
+                stato_sistema["mode"] = "game"
+                stato_sistema["curr_word"] = ""
+                stato_sistema["win"] = False
+                stato_sistema["status_message"] = f"Eseguo il gioco in modalità Random Word Game"
                 fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
 
     
@@ -303,6 +343,10 @@ def webhook():
                 fulfillment_text = f"La parola {token.lower()} non esiste, inseriscila prima di giocare in questa modalità"
             else:
                 stato_sistema["target_word"] = word.token
+                stato_sistema["mode"] = "game"
+                stato_sistema["curr_word"] = ""
+                stato_sistema["win"] = False
+                stato_sistema["status_message"] = f"Eseguo il gioco in modalità Random Word Game"
                 fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
         
 
@@ -334,9 +378,17 @@ def ciclo_webcam():
     while webcam.is_started():
         frame = webcam.read_frame()
         
-        height, width = frame.shape[:2]
-        draw.draw_panel(frame, (20, height - 80), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
-        draw.draw_centered_text(frame, "Scegli se iniziare a Giocare o Gestire il database!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
+        with lock_stato:
+            if not stato_sistema["find_coco_object"] and not stato_sistema["target_word"]:
+                stato_sistema["mode"] = "idle"
+                stato_sistema["status_message"] = "Scegli se iniziare a Giocare o Gestire il database!"
+                stato_sistema["curr_word"] = ""
+                stato_sistema["current_prediction"] = ""
+                stato_sistema["prediction_correct"] = False
+                stato_sistema["confirm_progress"] = 0.0
+                stato_sistema["show_hint"] = False
+                stato_sistema["hint_char"] = ""
+                stato_sistema["win"] = False
 
         webcam.show(frame)
 
