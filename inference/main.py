@@ -334,7 +334,6 @@ def ciclo_webcam():
     while webcam.is_started():
         frame = webcam.read_frame()
         
-        draw.draw_header(frame, "Sign Alphabet Training Tool")
         height, width = frame.shape[:2]
         draw.draw_panel(frame, (20, height - 80), (width - 20, height - 20), color=draw.COLOR_BLACK, alpha=0.5)
         draw.draw_centered_text(frame, "Scegli se iniziare a Giocare o Gestire il database!", height - 40, color=draw.COLOR_SUCCESS, font_scale=0.8)
