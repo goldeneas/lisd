@@ -122,12 +122,14 @@ def webhook():
     if intent_name == 'category-delete':
         name = parameters.get('name')
 
-        # Funzione dao che esegue l'operazione nel db
-        categoryDao.delete(name=name)
+        resCheck = categoryDao.select_by_id(name=name)
+        if resCheck:
+            # Funzione dao che esegue l'operazione nel db
+            categoryDao.delete(name=name)
 
-
-        fulfillment_text = f"Certo! La categoria '{str(name).lower()}' è stata eliminata."
-    
+            fulfillment_text = f"Certo! La categoria '{str(name).lower()}' è stata eliminata."
+        else:
+            fulfillment_text = f"Ops! A quanto pare non esiste alcuna categoria '{str(name).lower()}'"
 
     # # # Mostra l'intero albero di categorie
     elif intent_name == 'category-showall':
@@ -148,44 +150,53 @@ def webhook():
         name = parameters.get('name')
         supercategory = parameters.get('supercategory', None)
         
-        # Funzione dao che esegue l'operazione nel db
-        categoryDao.insert(name=name, supercategory=supercategory)
+        resCheck = categoryDao.select_by_id(name=name)
+        if not resCheck: 
+            # Funzione dao che esegue l'operazione nel db
+            categoryDao.insert(name=name, supercategory=supercategory)
 
-        if supercategory:
-            fulfillment_text = f"Ok! Ho aggiunto la categoria '{str(name).lower()}' al di sotto della supercategoria '{str(supercategory).lower()}'"
-        else: # Se la supercategory è nulla
-            fulfillment_text = f"Va bene! Ho inserito la nuova radice '{str(name).lower()}'"
-
+            if supercategory:
+                fulfillment_text = f"Ok! Ho aggiunto la categoria '{str(name).lower()}' al di sotto della supercategoria '{str(supercategory).lower()}'"
+            else: # Se la supercategory è nulla
+                fulfillment_text = f"Va bene! Ho inserito la nuova radice '{str(name).lower()}'"
+        else:
+            fulfillment_text = f"Ops! A quanto pare ho già memorizzato la categoria '{resCheck.name}' sotto la supercategoria '{resCheck.supercategory}'"
 
     # # # Mostra il numero di parole a partire da una certa radice
     elif intent_name == 'category-stats':
         name = parameters.get('name')
 
-        # Funzione dao che esegue l'operazione nel db
-        res = categoryDao.get_total_words_from_root(name=name)
+        resCheck = categoryDao.select_by_id(name=name)
+        if resCheck:
+            # Funzione dao che esegue l'operazione nel db
+            res = categoryDao.get_total_words_from_root(name=name)
 
-        if res:
-            fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{str(name).lower()}' è = '{str(res).lower()}'"    
-        else: # Se non sono state inserite parole in quella cateogia
-            fulfillment_text = f"A quanto pare non ci sono parole in tutto l'albero di '{str(name).lower()}'"
-
+            if res:
+                fulfillment_text = f"Va bene! Il numero di parole che sono contenute nell'albero di '{str(name).lower()}' è = '{str(res).lower()}'"    
+            else: # Se non sono state inserite parole in quella cateogia
+                fulfillment_text = f"A quanto pare non ci sono parole in tutto l'albero di '{str(name).lower()}'"
+        else:
+            fulfillment_text = f"Ops! A quanto pare la categoria '{str(name).lower()} non esiste"
 
     # # # Update
     elif intent_name == 'category-update':
         name = parameters.get('name')
         newSupercategory = parameters.get('new_supercategory', None)
 
-        try:
-            # Funzione dao che esegue l'operazione nel db
-            categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
+        resCheck = categoryDao.select_by_id(name=name)
+        if resCheck:
+            try:
+                # Funzione dao che esegue l'operazione nel db
+                categoryDao.update_supercategory(name=name, newSupercategory=newSupercategory)
 
-            if newSupercategory:
-                fulfillment_text = f"Aggiornamento riuscito! Ho sostituito la vecchia supercategoria di '{str(name).lower()}' con '{str(newSupercategory).lower()}'"
-            else: # Se la categoria è diventata radice
-                fulfillment_text = f"Update concluso! Ora la categoria '{str(name).lower()}' è una radice"
-        except mysql.connector.IntegrityError:
-            fulfillment_text = f"Ops! L'operazione non è potuta andare a termine in quanto '{str(newSupercategory).lower()}' non esiste"
-    
+                if newSupercategory:
+                    fulfillment_text = f"Aggiornamento riuscito! Ho sostituito la vecchia supercategoria di '{str(name).lower()}' con '{str(newSupercategory).lower()}'"
+                else: # Se la categoria è diventata radice
+                    fulfillment_text = f"Update concluso! Ora la categoria '{str(name).lower()}' è una radice"
+            except mysql.connector.IntegrityError:
+                fulfillment_text = f"Ops! L'operazione non è potuta andare a termine in quanto '{str(newSupercategory).lower()}' non esiste"
+        else:
+            fulfillment_text = f"Ops! A quanto pare non esiste una categoria di nome '{str(name).lower()}'"
 
     # # Intenti di gestione parole
     # # # Delete
@@ -193,39 +204,50 @@ def webhook():
         token = parameters.get('token')
         category = parameters.get('category')
 
-        # Funzione dao che esegue l'operazione nel db
-        wordDao.delete(token=token, category=category)
+        resCheck = wordDao.select_by_id(token=token, category=category)
+        if resCheck:
+            # Funzione dao che esegue l'operazione nel db
+            wordDao.delete(token=token, category=category)
 
-        fulfillment_text = f"Ecco fatto! Ho eliminato '{str(token).lower()}' da '{str(category).lower()}'"
-
+            fulfillment_text = f"Ecco fatto! Ho eliminato '{str(token).lower()}' da '{str(category).lower()}'"
+        else:
+            fulfillment_text = f"Ops! La parola '{str(token).lower()}' non esiste nella categoria '{str(category).lower()}'. Prova a cercarla altrove!"
 
     # # # Mostra tutte le parole contenute in una certa categoria
     elif intent_name == 'word-showall':
         category = parameters.get('category')
 
-        # Funzione dao che esegue l'operazione nel db
-        res = wordDao.select_all_of_category(category=category)
+        resCheck = categoryDao.select_by_id(name=category)
+        if resCheck:
+            # Funzione dao che esegue l'operazione nel db
+            res = wordDao.select_all_of_category(category=category)
 
-        if res:
-            # Estrae una lista di stringhe con i token e le unisce usando il ritorno a capo
-            words = "\n".join([f"-- {word.token}" for word in res])
+            if res:
+                # Estrae una lista di stringhe con i token e le unisce usando il ritorno a capo
+                words = "\n".join([f"-- {word.token}" for word in res])
 
-            fulfillment_text = f"Perfetto! Il totale parole della categoria '{str(category).lower()}' sono:\n{words}"
-        else: # 
-            fulfillment_text = f"A quanto pare non sono state inserite parole nella categoria '{str(category).lower()}'"
-        
+                fulfillment_text = f"Perfetto! Il totale parole della categoria '{str(category).lower()}' sono:\n{words}"
+            else: # 
+                fulfillment_text = f"A quanto pare non sono state inserite parole nella categoria '{str(category).lower()}'"
+        else:
+            fulfillment_text = f"Ops! A quanto pare la categoria '{str(category).lower()}' non è presente nel database!"
+
     # # # Insert
     elif intent_name == 'word-insert':
         token = parameters.get('token')
         category = parameters.get('category')
 
-        # Funzione dao che esegue l'operazione nel db
-        try:
-            wordDao.insert(token=token, category=category)
-            fulfillment_text = f"Va bene. Ho inserito nella categoria '{str(category).lower()}' la parola '{str(token).lower()}'"
-        except mysql.connector.IntegrityError:
-            fulfillment_text = f"Ops! A quanto pare la categoria '{category}' non esiste"
-        
+        resCheck = wordDao.select_by_id(token=token, category=category)
+        if not resCheck:
+            try:
+                # Funzione dao che esegue l'operazione nel db
+                wordDao.insert(token=token, category=category)
+
+                fulfillment_text = f"Va bene. Ho inserito nella categoria '{str(category).lower()}' la parola '{str(token).lower()}'"
+            except mysql.connector.IntegrityError:
+                fulfillment_text = f"Ops! A quanto pare la categoria '{category}' non esiste"
+        else:
+            fulfillment_text = f"Ops! A quanto pare la parola '{resCheck.token}' nella categoria '{resCheck.category}'"
         
     # # # Update
     elif intent_name == 'word-update':
@@ -233,14 +255,17 @@ def webhook():
         oldCategory = parameters.get('old_category')
         newCategory = parameters.get('new_category')
 
-        try:
-            # Funzione dao che esegue l'operazione nel db
-            wordDao.update_category(token=token, oldCategory=oldCategory, newCategory=newCategory)
+        resCheck = wordDao.select_by_id(token=token, category=oldCategory)
+        if resCheck:
+            try:
+                # Funzione dao che esegue l'operazione nel db
+                wordDao.update_category(token=token, oldCategory=oldCategory, newCategory=newCategory)
 
-            fulfillment_text = f"Ho fatto! La parola '{str(token).lower()}' della categoria '{str(oldCategory).lower()}' è stata spostata in '{str(newCategory).lower()}'"
-        except mysql.connector.IntegrityError:
-            fulfillment_text = f"Ops! A quanto pare la categoria '{newCategory}' non esiste"
-
+                fulfillment_text = f"Ho fatto! La parola '{str(token).lower()}' della categoria '{str(oldCategory).lower()}' è stata spostata in '{str(newCategory).lower()}'"
+            except mysql.connector.IntegrityError:
+                fulfillment_text = f"Ops! A quanto pare la categoria '{newCategory}' non esiste"
+        else:
+            fulfillment_text = f"Ops! A quanto pare la parola '{str(token).lower()}' non esiste nella categoria '{str(oldCategory).lower()}. Provala a cercare altrove!"
 
 
     # # # Modalità Gioco Principale
