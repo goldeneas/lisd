@@ -14,6 +14,8 @@ class GameScreen:
 
     def start_game(self, webcam, target_word, stato_sistema, lock_stato):
         self._curr_word = ""
+        self._wrong_frames_counter = 0
+        self._show_sign_image = False
 
         word_len = len(target_word)
         while True:
@@ -47,37 +49,64 @@ class GameScreen:
                 
                 # Calcola progresso di conferma
                 required_char = target_word[curr_word_len]
-                current_count = self._counter_map.get(prediction, 0)
+                current_count = self._counter_map.get(required_char, 0)
+                progress = min(current_count / self._confirm_counter, 1.0)
+                
+                # Tracciamento globale dell'errore (quando si mimano lettere errate)
                 if prediction == required_char:
-                    progress = min(current_count / self._confirm_counter, 1.0)
+                    self._wrong_frames_counter = 0
                 else:
-                    progress = 0.0
+                    self._wrong_frames_counter += 1
+                    if self._wrong_frames_counter >= self._error_counter:
+                        self._show_sign_image = True
+                
+                is_currently_confirming = progress > 0
                 
                 with lock_stato:
                     stato_sistema["mode"] = "game"
                     stato_sistema["target_word"] = target_word
                     stato_sistema["curr_word"] = self._curr_word
                     stato_sistema["current_prediction"] = prediction.upper()
-                    stato_sistema["prediction_correct"] = is_correct
                     stato_sistema["confirm_progress"] = progress
                     stato_sistema["show_hint"] = self._show_sign_image
                     stato_sistema["hint_char"] = required_char.upper() if self._show_sign_image else ""
-                    if is_correct:
+                    
+                    if is_currently_confirming:
+                        stato_sistema["prediction_correct"] = True
                         stato_sistema["status_message"] = "Ottimo! Mantieni la posizione per confermare la lettera!"
                     else:
-                        stato_sistema["status_message"] = f"Lettera rilevata: {prediction.upper()}. Mima la lettera '{required_char.upper()}'."
+                        stato_sistema["prediction_correct"] = False
+                        stato_sistema["status_message"] = f"Mima la lettera '{required_char.upper()}' di fronte alla webcam."
             else:
                 required_char = target_word[curr_word_len]
+                
+                # Tracciamento globale dell'errore (quando non viene rilevata la mano)
+                self._wrong_frames_counter += 1
+                if self._wrong_frames_counter >= self._error_counter:
+                    self._show_sign_image = True
+
+                # Decadimento del conteggio se la mano non viene rilevata
+                if required_char in self._counter_map:
+                    self._counter_map[required_char] = max(0, self._counter_map[required_char] - 1)
+                
+                current_count = self._counter_map.get(required_char, 0)
+                progress = min(current_count / self._confirm_counter, 1.0)
+                is_currently_confirming = progress > 0
+                
                 with lock_stato:
                     stato_sistema["mode"] = "game"
                     stato_sistema["target_word"] = target_word
                     stato_sistema["curr_word"] = self._curr_word
-                    stato_sistema["current_prediction"] = ""
-                    stato_sistema["prediction_correct"] = False
-                    stato_sistema["confirm_progress"] = 0.0
+                    stato_sistema["confirm_progress"] = progress
                     stato_sistema["show_hint"] = self._show_sign_image
                     stato_sistema["hint_char"] = required_char.upper() if self._show_sign_image else ""
-                    stato_sistema["status_message"] = f"Mima la lettera '{required_char.upper()}' di fronte alla webcam."
+                    
+                    if is_currently_confirming:
+                        stato_sistema["prediction_correct"] = True
+                        stato_sistema["status_message"] = "Ottimo! Mantieni la posizione per confermare la lettera!"
+                    else:
+                        stato_sistema["prediction_correct"] = False
+                        stato_sistema["status_message"] = f"Mima la lettera '{required_char.upper()}' di fronte alla webcam."
 
             webcam.show(frame)
 
@@ -163,16 +192,19 @@ class GameScreen:
 
         self._counter_map[prediction] += 1
 
-        is_correct_prediction = prediction == required_prediction
-        is_over_error_treshold = self._counter_map[prediction] > self._error_counter
-        is_over_confirm_treshold = self._counter_map[prediction] >= self._confirm_counter
+        # Decadimento per tutti gli altri caratteri non predetti in questo frame
+        for char in list(self._counter_map.keys()):
+            if char != prediction:
+                self._counter_map[char] = max(0, self._counter_map[char] - 1)
 
-        if not is_correct_prediction and is_over_error_treshold:
-            self._show_sign_image = True
-        elif is_correct_prediction and is_over_confirm_treshold:
+        is_correct_prediction = prediction == required_prediction
+        is_over_confirm_treshold = self._counter_map.get(required_prediction, 0) >= self._confirm_counter
+
+        if is_correct_prediction and is_over_confirm_treshold:
             self._curr_word += prediction
             self._counter_map.clear()
             self._show_sign_image = False
+            self._wrong_frames_counter = 0
 
         return is_correct_prediction
 
