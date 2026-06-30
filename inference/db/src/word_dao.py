@@ -21,6 +21,10 @@ class WordDAO(ABC):
         pass
 
     @abstractmethod
+    def select_all_of_token(self, token: str) -> list[Word]:
+        pass
+
+    @abstractmethod
     def select_all_of_category(self, category: str) -> list[Word]:
         pass
 
@@ -80,6 +84,30 @@ class WordDAOMySQL(WordDAO):
                     ))
                 return result
         
+
+    def select_all_of_token(self, token: str) -> list[Word]:
+        if not token:
+            return []
+        
+        token = token.lower()
+
+        with DBManagerMySQL.getConnection() as conn:
+            with conn.cursor(dictionary=True) as cursor:
+                cursor.execute("""
+                    SELECT category
+                    FROM word
+                    WHERE token = %s
+                """, (token,))
+
+                result: list[Word] = []
+                for row in cursor:
+                    result.append(Word(
+                        token=token,
+                        category=row["category"]
+                    ))
+                return result
+            
+
     def select_all_of_category(self, category) -> list[Word]:
         if not category:
             return []
