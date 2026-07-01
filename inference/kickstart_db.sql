@@ -23,6 +23,7 @@ INSERT INTO category (name) VALUES
 -- 2. POPOLAMENTO GERARCHIA
 INSERT INTO hierarchy (subcategory, supercategory) VALUES 
 -- Gerarchia animali
+('animali', NULL),
 ('mammiferi', 'animali'),
 ('cani', 'mammiferi'),
 ('gatti', 'mammiferi'),
@@ -35,6 +36,7 @@ INSERT INTO hierarchy (subcategory, supercategory) VALUES
 ('lucertole', 'rettili'),
 
 -- Gerarchia tecnologie
+('tecnologie', NULL),
 ('informatiche', 'tecnologie'),
 ('hardware', 'informatiche'),
 ('software', 'informatiche'),
@@ -43,6 +45,7 @@ INSERT INTO hierarchy (subcategory, supercategory) VALUES
 ('televisori', 'elettroniche'),
 
 -- Gerarchia cibi
+('cibi', NULL),
 ('frutti', 'cibi'),
 ('agrumi', 'frutti'),
 ('frutti rossi', 'frutti'),

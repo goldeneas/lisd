@@ -1,4 +1,4 @@
-import cv2, draw, threading, sys, mysql.connector, random, os, signal, time
+import cv2, draw, threading, sys, mysql.connector, random, os, signal, time, logging
 from webcam_stream import WebcamStream
 from screens.coco_screen import CocoScreen
 from screens.game_screen import GameScreen
@@ -15,6 +15,16 @@ from db.src.category_dao import CategoryDAOMySQL
 DBManagerMySQL.initDatabase()
 
 app = Flask(__name__)
+
+# Filtro personalizzato
+class IgnoreGameStateFilter(logging.Filter):
+    def filter(self, record):
+        # Se il messaggio contiene la richiesta al game_state, ritorniamo False per non loggarlo
+        return "GET /game_state" not in record.getMessage()
+
+# Si applica il filtro al logger di Werkzeug
+log = logging.getLogger('werkzeug')
+log.addFilter(IgnoreGameStateFilter())
 
 # Istanzia i DAO
 wordDao = WordDAOMySQL()
@@ -140,8 +150,13 @@ def webhook():
         if res:
             # Costruisce l'albero di categorie
             tree = print_category_tree(res)
+            print(tree)
+            
+            categories = []
+            for category in res:
+                categories.append(f"{category.name} ({category.totalWords} parole) ({category.totalSubcategories} sottocategorie)")
 
-            fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{tree}" 
+            fulfillment_text = f"Certo! Eccoti tutte le categorie:\n{categories}"
         else: # Se non ci sono categorie
             fulfillment_text = f"A quanto pare non è stata inserita alcuna categoria\n"
 
