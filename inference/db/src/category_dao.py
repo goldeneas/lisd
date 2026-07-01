@@ -53,6 +53,8 @@ class CategoryDAOMySQL(CategoryDAO):
 
         name = name.lower()
 
+        res = None
+
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute(""" 
@@ -63,16 +65,19 @@ class CategoryDAOMySQL(CategoryDAO):
                 
                 row = cursor.fetchone()
                 if row:
-                    return Category(
+                    res = Category(
                         name=row["name"], 
                         totalSubcategories=row["totalSubcategories"], 
                         totalWords=row["totalWords"], 
                         supercategory=row["supercategory"]
                     )
-                return None
+        return res        
+
 
     def select_all(self) -> list[Category]:
         
+        result: list[Category] = []
+
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute("""
@@ -80,7 +85,6 @@ class CategoryDAOMySQL(CategoryDAO):
                     FROM category JOIN hierarchy ON category.name = hierarchy.subcategory
                 """)
 
-                result: list[Category] = []
                 for row in cursor:
                     result.append(Category(
                         name=row["name"], 
@@ -88,13 +92,15 @@ class CategoryDAOMySQL(CategoryDAO):
                         totalWords=row["totalWords"], 
                         supercategory=row["supercategory"]
                     ))
-                return result
+        return result
         
     def get_total_words_from_root(self, name: str) -> int:
         if not name:
             return 0
 
         name = name.lower()
+
+        res: int = 0
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -128,8 +134,8 @@ class CategoryDAOMySQL(CategoryDAO):
 
                 row = cursor.fetchone()
                 if row:
-                    return int(row["total"])
-                return 0
+                    res = int(row["total"])
+        return res
 
     def insert(self, name: str, supercategory: str | None) -> None:
         if not name:

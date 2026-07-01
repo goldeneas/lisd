@@ -51,6 +51,8 @@ class WordDAOMySQL(WordDAO):
         token = token.lower()
         category = category.lower()
         
+        res = None
+
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute(""" 
@@ -61,14 +63,16 @@ class WordDAOMySQL(WordDAO):
                 
                 row = cursor.fetchone()
                 if row:
-                    return Word(
+                    res = Word(
                         token=row["token"], 
                         category=row["category"]
                     )
-                return None
+        return res
 
     def select_all(self) -> list[Word]:
         
+        result: list[Word] = []
+
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
                 cursor.execute("""
@@ -76,13 +80,12 @@ class WordDAOMySQL(WordDAO):
                     FROM word
                 """)
 
-                result: list[Word] = []
                 for row in cursor:
                     result.append(Word(
                         token=row["token"], 
                         category=row["category"]
                     ))
-                return result
+        return result
         
 
     def select_all_of_token(self, token: str) -> list[Word]:
@@ -90,6 +93,8 @@ class WordDAOMySQL(WordDAO):
             return []
         
         token = token.lower()
+
+        result: list[Word] = []
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -99,13 +104,12 @@ class WordDAOMySQL(WordDAO):
                     WHERE token = %s
                 """, (token,))
 
-                result: list[Word] = []
                 for row in cursor:
                     result.append(Word(
                         token=token,
                         category=row["category"]
                     ))
-                return result
+        return result
             
 
     def select_all_of_category(self, category) -> list[Word]:
@@ -113,6 +117,8 @@ class WordDAOMySQL(WordDAO):
             return []
         
         category = category.lower()
+
+        result: list[Word] = []
 
         with DBManagerMySQL.getConnection() as conn:
             with conn.cursor(dictionary=True) as cursor:
@@ -122,13 +128,12 @@ class WordDAOMySQL(WordDAO):
                     WHERE category = %s
                 """, (category,))
 
-                result: list[Word] = []
                 for row in cursor:
                     result.append(Word(
                         token=row["token"],
                         category=category
                     ))
-                return result
+        return result
         
     def insert(self, token: str, category: str) -> None:
         if not token or not category:
