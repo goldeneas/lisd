@@ -150,6 +150,7 @@ def webhook():
         if res:
             # Costruisce l'albero di categorie
             tree = print_category_tree(res)
+            print("\nSTAMPA ALBERO CATEGORIE:")
             print(tree)
             
             categories = []
@@ -175,7 +176,7 @@ def webhook():
             else: # Se la supercategory è nulla
                 fulfillment_text = f"Va bene! Ho inserito la nuova radice '{str(name).lower()}'"
         else:
-            fulfillment_text = f"Ops! A quanto pare ho già memorizzato la categoria '{resCheck.name}' sotto la supercategoria '{resCheck.supercategory}'"
+            fulfillment_text = f"Ops! A quanto pare ho già memorizzato la categoria '{resCheck.name}'"
 
     # # # Mostra il numero di parole a partire da una certa radice
     elif intent_name == 'category-stats':
@@ -191,12 +192,15 @@ def webhook():
             else: # Se non sono state inserite parole in quella cateogia
                 fulfillment_text = f"A quanto pare non ci sono parole in tutto l'albero di '{str(name).lower()}'"
         else:
-            fulfillment_text = f"Ops! A quanto pare la categoria '{str(name).lower()} non esiste"
+            fulfillment_text = f"Ops! A quanto pare la categoria '{str(name).lower()}' non esiste"
 
     # # # Update
     elif intent_name == 'category-update':
         name = parameters.get('name')
-        newSupercategory = parameters.get('new_supercategory', None)
+        newSupercategory = parameters.get('new_supercategory')
+        
+        if str(newSupercategory).lower() == "radice":
+            newSupercategory = None
 
         resCheck = categoryDao.select_by_id(name=name)
         if resCheck:
@@ -242,7 +246,7 @@ def webhook():
                 words = "\n".join([f"-- {word.token}" for word in res])
 
                 fulfillment_text = f"Perfetto! Il totale parole della categoria '{str(category).lower()}' sono:\n{words}"
-            else: # 
+            else:
                 fulfillment_text = f"A quanto pare non sono state inserite parole nella categoria '{str(category).lower()}'"
         else:
             fulfillment_text = f"Ops! A quanto pare la categoria '{str(category).lower()}' non è presente nel database!"
@@ -262,7 +266,7 @@ def webhook():
             except mysql.connector.IntegrityError:
                 fulfillment_text = f"Ops! A quanto pare la categoria '{category}' non esiste"
         else:
-            fulfillment_text = f"Ops! A quanto pare la parola '{resCheck.token}' nella categoria '{resCheck.category}'"
+            fulfillment_text = f"Ops! A quanto pare la parola '{resCheck.token}' nella categoria '{resCheck.category}' già esiste"
         
     # # # Update
     elif intent_name == 'word-update':
@@ -386,7 +390,7 @@ def webhook():
                 stato_sistema["curr_word"] = ""
                 stato_sistema["win"] = False
                 stato_sistema["status_message"] = f"Eseguo il gioco in modalità Random Word Game"
-                fulfillment_text = f"Eseguo il gioco in modalità Random Word Game"
+                fulfillment_text = f"Eseguo il gioco in modalità Word Game"
         
 
     # JSON di risposta finale
