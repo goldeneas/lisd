@@ -418,7 +418,7 @@ def ciclo_webcam():
     game_screen = GameScreen(hand_predictor)
     coco_screen = CocoScreen()
 
-    print("[SUCCESS] Sistema S.A.R. (Sign Alphabet Recognition) online!")
+    print("\n[SUCCESS] Sistema S.A.R. (Sign Alphabet Recognition) online!\n")
 
     while webcam.is_started():
         frame = webcam.read_frame()

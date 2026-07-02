@@ -4,7 +4,7 @@ from cvlib.object_detection import YOLO
 class CocoScreen:
     def __init__(self):
         self._ver = "tiny"
-        self._confirm_counter = 20
+        self._confirm_counter = 30
         self._counter_map = {}
 
         # Importa il modello YOLO e le label del dataset COCO da file
@@ -44,7 +44,7 @@ class CocoScreen:
             filtered_conf = []
 
             for b, l, c in zip(bbox, label, conf):
-                if l not in ('person', 'chair', 'laptop', 'donut'):  # Esclude il calcolo se l'oggetto è nelle categorie preselezionate nella tupla
+                if l not in ('persona', 'sedia', 'computer portatile'):  # Esclude il calcolo se l'oggetto è nelle categorie semanticamente non significative
                     filtered_bbox.append(b)
                     filtered_label.append(l)
                     filtered_conf.append(c)
@@ -73,7 +73,7 @@ class CocoScreen:
                     stato_sistema["status_message"] = f"Rilevato {label_maxconf.upper()}... Mantieni l'oggetto in vista!"
                     stato_sistema["confirm_progress"] = progress
 
-                # Ritorna l'oggetto con più confidenza se questo è stato rilevato un certo numero di volte
+                # Ritorna l'oggetto con più confidenza se questo è stato rilevato un numero di volte significativo
                 if(rilevazione_ok):
                     # Svuota la mappa
                     self._counter_map.clear()
@@ -82,9 +82,8 @@ class CocoScreen:
                         stato_sistema["status_message"] = f"OGGETTO RILEVATO: {label_maxconf.upper()}"
                         stato_sistema["confirm_progress"] = 1.0
 
-                    # Show dell'immagine per 3 secondi
+
                     webcam.show(img)
-                    cv2.waitKey(3000)
 
                     return label_maxconf
             else:
