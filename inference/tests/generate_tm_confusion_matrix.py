@@ -340,7 +340,7 @@ if __name__ == "__main__":
     workspace_dir = os.path.dirname(base_dir)
     
     dataset_dir = os.path.join(workspace_dir, "dataset")
-    models_dir = os.path.join(base_dir, "tm_models")
+    models_dir = os.path.join(base_dir, "tm_model")
     
     output_plot = os.path.join(base_dir, "tm_confusion_matrix.png")
     output_stats = os.path.join(base_dir, "tm_stats.md")
