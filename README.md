@@ -1,5 +1,5 @@
 # Sign Alphabet Recognition System
-Questo progetto permette di riconoscere l'alfabeto dei segni usando la computer vision (MediaPipe) con un classificatore KNN ed un modello Keras addestrato con TeachableMachine.
+Questo progetto permette di riconoscere l'alfabeto dei segni usando la computer vision (MediaPipe) con un classificatore KNN ed un modello Keras addestrato con TeachableMachine. La parola che l'utente deve poi riprodurre con l'alfabeto dei segni viene ottenuta attraverso un modello di riconoscimento oggetti (YOLO) o attraverso estrazione da un database contentente un albero di categorie e parole. L'utente si interfaccia con il sistema attraverso un chat bot costruito attraverso Dialogflow.
 
 La repo è divisa in tre moduli principali che seguono il flusso di lavoro: **Acquisition** -> **Training** -> **Inference**.
 
@@ -13,10 +13,18 @@ La repo è divisa in tre moduli principali che seguono il flusso di lavoro: **Ac
 
 ### 1. Setup Ambiente
 
-```bash
-conda activate aia_env
-pip install -r requirements.txt
-```
+Popolare il database eseguendo il codice contenuto in **`kickstart_db.sql/`** dopo aver installato il Database Management System MySQL.
+
+Aprire un primo terminale e avviare ngrok:
+   ```bash
+   ngrok http 5000
+   ```
+
+Aprire un secondo terminale e avviare il main:
+   ```bash
+   conda activate aia_env
+   pip install -r requirements.txt
+   ```
 
 ### 2. Demo 18/06/2026
 Per ripetere la demo del 18/06, segui questi passi:
